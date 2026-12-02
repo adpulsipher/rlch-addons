@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RLCH Addon Compatibility</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@600;800&family=Saira:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a reference players check before installing, tidy and dense
+   IDEA an RLCS broadcast scorebug: blue side = runs inside RLC Hub Addon Manager, orange side = runs outside it
+   PICTURE the scorebug with every addon drawn as a chip on its side, grouped by developer
+   COLOUR white ground, RL blue #0d5bff leads, RL orange #ff7a00 for outside, ink near-black; night is the arena dark
+   TYPE Saira Condensed 800 display + Saira text
+   LAYOUT scorebug full width under a modest title, then filters + table, then clashes, then notes; phone stacks the two sides */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0b1220);--ink:light-dark(#0c1424,#e8eefc);--mute:light-dark(#4d5a70,#9fb0cc);--line:light-dark(#dfe5ef,#25324a);--panel:light-dark(#f3f6fb,#121b2e);--blue:#0d5bff;--blueT:light-dark(#0a47cc,#6fa2ff);--orange:#ff7a00;--orangeT:light-dark(#b35300,#ffa04d);--bsoft:light-dark(#e6eeff,#14254a);--osoft:light-dark(#fff0e2,#3a2410)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:20px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Saira,system-ui,sans-serif;overflow-x:clip}
+a{color:var(--blueT)}
+.wrap{max-width:1240px;margin:0 auto}
+.band{padding-block:clamp(24px,3.5vw,52px);padding-inline:max(5vw,16px)}
+h1,h2{font-family:"Saira Condensed",system-ui,sans-serif;font-weight:800;line-height:1.05;letter-spacing:-.01em;margin:0;text-wrap:balance}
+h1{font-size:clamp(34px,5vw,50px)}
+h2{font-size:clamp(26px,3.2vw,34px);margin-bottom:12px}
+.lede{max-width:68ch;color:var(--mute);margin:10px 0 0}
+.top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:12px 32px}
+.meta{font-size:14px;color:var(--mute);text-align:right}
+.bug{margin-top:22px;border-radius:14px;overflow:hidden;border:1px solid var(--line)}
+.score{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr)}
+.side{display:flex;align-items:center;gap:14px;padding:12px 18px;color:#fff}
+.side.in{background:var(--blue)}
+.side.out{background:var(--orange);color:#1c0c00;justify-content:flex-end;text-align:right}
+.num{font:800 clamp(44px,7vw,76px)/1 "Saira Condensed",sans-serif}
+.lab{font:600 clamp(16px,2vw,20px)/1.15 "Saira Condensed",sans-serif}
+.mid{background:var(--ink);color:var(--bg);display:grid;place-items:center;padding:8px 18px;text-align:center;font:600 15px/1.2 "Saira Condensed",sans-serif}
+.mid b{display:block;font-size:22px}
+.field{display:grid;grid-template-columns:minmax(0,2.2fr) minmax(0,1fr);background:var(--panel)}
+.half{padding:16px 18px;display:flex;flex-direction:column;gap:12px}
+.half.out{border-left:1px solid var(--line)}
+.grp h3{margin:0 0 6px;font:600 14px/1.3 Saira,sans-serif;color:var(--mute)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font:500 13px/1 Saira,sans-serif;padding:8px 10px;border-radius:7px;border:1px solid transparent;cursor:pointer;min-height:32px;color:var(--ink)}
+.half.in .chip{background:var(--bsoft);border-color:color-mix(in srgb,var(--blue) 35%,transparent)}
+.half.out .chip{background:var(--osoft);border-color:color-mix(in srgb,var(--orange) 45%,transparent)}
+.chip:hover,.chip:focus-visible{outline:2px solid var(--ink);outline-offset:1px}
+.chip.pend{border-style:dashed}
+.key{font-size:13px;color:var(--mute);padding:10px 18px;border-top:1px solid var(--line);display:flex;flex-wrap:wrap;gap:6px 20px}
+.filters{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin:6px 0 16px}
+.filters label{display:flex;flex-direction:column;font-size:13px;color:var(--mute);gap:4px}
+input,select{font:16px Saira,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:9px 10px;min-height:44px}
+input{width:min(320px,100%)}
+input:focus-visible,select:focus-visible,button:focus-visible{outline:2px solid var(--blue);outline-offset:1px}
+.seg{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg button{font:500 15px Saira,sans-serif;background:var(--bg);color:var(--ink);border:0;padding:0 14px;min-height:44px;cursor:pointer}
+.seg button+button{border-left:1px solid var(--line)}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.count{font-size:14px;color:var(--mute);margin-left:auto}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{text-align:left;font:600 13px Saira,sans-serif;color:var(--mute);padding:8px 10px;border-bottom:2px solid var(--ink);white-space:nowrap}
+td{padding:10px;border-bottom:1px solid var(--line);vertical-align:top}
+tr.hit td{background:var(--bsoft)}
+.nm{font-weight:600}
+.nm a{color:var(--ink);text-decoration-color:var(--line)}
+.ds{color:var(--mute);font-size:14px;margin-top:2px}
+.nw{white-space:nowrap}
+.pill{display:inline-block;font-size:13px;font-weight:600;padding:3px 9px;border-radius:99px;white-space:nowrap}
+.p-native{background:var(--blue);color:#fff}
+.p-ported{background:var(--bsoft);color:var(--blueT);border:1px solid var(--blue)}
+.p-standalone{background:var(--orange);color:#1c0c00}
+.p-separate{background:var(--osoft);color:var(--orangeT);border:1px solid var(--orange)}
+.rv{font-size:13px;color:var(--mute)}
+.rv.pending{color:var(--orangeT);font-weight:600}
+.dep{font-size:13px}
+.dep .x{color:var(--orangeT)}
+.note{font-size:13px;color:var(--mute);margin-top:4px}
+.empty{padding:28px;text-align:center;color:var(--mute)}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(340px,100%),1fr));gap:20px 32px}
+.clash{border-top:1px solid var(--line);padding:10px 0;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:10px;align-items:start}
+.clash .vs{font:800 14px "Saira Condensed",sans-serif;color:var(--orangeT);padding-top:2px}
+.clash .why{grid-column:1/-1;font-size:13px;color:var(--mute);margin-top:-4px}
+.panel{background:var(--panel);border-radius:12px;padding:16px 18px}
+.panel h3{margin:0 0 6px;font:600 17px Saira,sans-serif}
+.panel p{margin:0 0 8px;font-size:15px}
+.panel ul{margin:0;padding-left:18px;font-size:15px}
+footer{border-top:4px solid var(--blue);font-size:14px;color:var(--mute)}
+footer ul{columns:2 260px;padding-left:18px}
+.jump{margin:12px 0 0;font-size:15px;display:flex;flex-wrap:wrap;gap:6px 18px;font-weight:600}
+.build{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:24px;align-items:start}
+.pick{border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.ptools{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center;padding:12px 14px;background:var(--panel);border-bottom:1px solid var(--line)}
+.pbtn{font:500 14px Saira,sans-serif;min-height:40px;padding:0 12px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.pbtn:hover{border-color:var(--ink)}
+.pgh{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 14px 4px;font:600 14px Saira,sans-serif;color:var(--mute);border-top:1px solid var(--line)}
+.pgh.out{color:var(--orangeT)}
+.pgh .pbtn{min-height:34px;font-size:13px}
+.prow{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;padding:6px 14px;min-height:46px;cursor:pointer}
+.prow:hover{background:var(--panel)}
+.prow input{width:20px;height:20px;min-height:0;accent-color:var(--blue);margin:0;cursor:pointer}
+.pn{font-weight:500}
+.pm{font-size:13px;color:var(--mute)}
+.prow.off .pn{opacity:.55}
+.prow.auto .pm{color:var(--blueT)}
+.pv{font-size:13px;color:var(--mute);white-space:nowrap}
+.pack{position:sticky;top:12px;border:2px solid var(--ink);border-radius:12px;overflow:hidden;background:var(--bg)}
+.ph{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 16px;background:var(--ink);color:var(--bg)}
+.ph b{font:800 28px/1 "Saira Condensed",sans-serif}
+.stat{font:600 13px Saira,sans-serif;padding:4px 10px;border-radius:99px;white-space:nowrap}
+.stat.ok{background:var(--blue);color:#fff}
+.stat.bad{background:var(--orange);color:#1c0c00}
+.pb{padding:14px 16px;display:flex;flex-direction:column;gap:14px}
+.pb h3{margin:0 0 8px;font:600 16px Saira,sans-serif}
+#pWarn{display:flex;flex-direction:column;gap:8px}
+.w{font-size:14px;padding:9px 12px;border-radius:8px;border-left:4px solid}
+.w.bad{background:var(--osoft);border-color:var(--orange)}
+.w.warn{background:var(--osoft);border-color:color-mix(in srgb,var(--orange) 40%,transparent)}
+.w.info{background:var(--panel);border-color:var(--line)}
+.acts{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.steps{margin:0;padding-left:20px;font-size:15px}
+.steps li{margin-bottom:8px}
+.steps ul{margin:4px 0 0;padding-left:18px}
+.sub{color:var(--mute);font-size:14px}
+textarea{width:100%;min-height:170px;font:13px/1.45 ui-monospace,Consolas,monospace;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:10px;margin-top:8px}
+summary{cursor:pointer;font-size:14px;color:var(--mute)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.add{font:500 13px Saira,sans-serif;min-height:34px;padding:0 10px;margin-top:6px;border-radius:7px;border:1px solid var(--blue);background:transparent;color:var(--blueT);cursor:pointer}
+.add[aria-pressed=true]{background:var(--blue);color:#fff}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.sum{display:none}
+@media(max-width:900px){.build{grid-template-columns:minmax(0,1fr)}.pack{position:static}.sum{display:flex;position:sticky;top:0;z-index:2}}
+@media(max-width:760px){.field{grid-template-columns:minmax(0,1fr)}.half.out{border-left:0;border-top:1px solid var(--line)}.meta{text-align:left}}
+@media(max-width:600px){.score{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.mid{grid-column:1/-1;grid-row:1}.side{padding:10px 12px;gap:10px}.count{margin-left:0;width:100%}table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 0}.stack td::before{content:attr(data-l);color:var(--mute);font-size:13px;flex:none}.stack td.first{display:block}.stack td.first::before{content:none}.clash{grid-template-columns:minmax(0,1fr)}.clash .vs{padding:0}}
+@media(prefers-reduced-motion:no-preference){tr.hit td{transition:background .6s}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header class="band"><div class="wrap">
+  <div class="top">
+    <div>
+      <h1>Which RL Career Hub addons run in the Addon Manager?</h1>
+      <p class="lede">Every community addon for RL Career Hub in one list, checked against <a href="https://github.com/Dizuyte/RLC-Hub-Addon-Manager">RLC Hub Addon Manager</a>: what it does, who made it, which game version it targets, and what it clashes with.</p>
+      <p class="jump"><a href="#build">Build your modpack</a><a href="#list">Full list</a><a href="#clash">Clashes</a></p>
+    </div>
+    <div class="meta">Addon Manager v1.2.1 · RL Career Hub 0.2.0-beta.36<br>Repos checked 2 Dec 2026</div>
+  </div>
+  <div class="bug" aria-label="Scoreboard of addons inside and outside the Addon Manager">
+    <div class="score">
+      <div class="side in"><span class="num" id="nIn">0</span><span class="lab">run inside<br>Addon Manager</span></div>
+      <div class="mid"><span><b>RLCH</b>addons</span></div>
+      <div class="side out"><span class="lab">run outside it<br>(own launcher or app)</span><span class="num" id="nOut">0</span></div>
+    </div>
+    <div class="field">
+      <div class="half in" id="chipsIn"></div>
+      <div class="half out" id="chipsOut"></div>
+    </div>
+    <div class="key"><span>Click an addon to jump to its row.</span><span>Dashed edge = waiting for STA/Elekid review.</span></div>
+  </div>
+</div></header>
+
+<main>
+<section class="band" id="build" style="padding-top:0"><div class="wrap">
+  <h2>Build your modpack</h2>
+  <p class="lede" style="margin:0 0 16px">Tick what you want. Anything an addon needs is added for you, clashes get a one-click fix, and you get install steps plus a list to paste in Discord. It opens with an example pack; press Clear to start fresh.</p>
+  <div class="build">
+    <div class="pick">
+      <div class="ptools">
+        <div class="seg" role="group" aria-label="Career type"><button type="button" data-c="m" aria-pressed="true">Manager career</button><button type="button" data-c="p" aria-pressed="false">Player career</button></div>
+        <span class="pm">Start from:</span>
+        <span class="row" id="presets"></span>
+      </div>
+      <div class="ptools sum"><span id="sumTxt" class="pm"></span><a href="#pack">See your pack</a></div>
+      <div id="pickList"></div>
+    </div>
+    <aside class="pack" id="pack" aria-live="polite">
+      <div class="ph"><span><b id="pCount">0</b> <span id="pLab">addons</span></span><span class="stat ok" id="pStat">No clashes</span></div>
+      <div class="pb">
+        <div id="pWarn"></div>
+        <div><h3>Install</h3><ol class="steps" id="pSteps"></ol></div>
+        <div class="row"><button type="button" class="pbtn" id="cpList">Copy list for Discord</button><button type="button" class="pbtn" id="cpCode">Copy pack code</button><span id="cpMsg" class="pm"></span></div>
+        <details id="outD"><summary>Show the text</summary><textarea id="out" readonly aria-label="Modpack list"></textarea></details>
+        <div class="row"><label for="code" class="sr">Pack code</label><input id="code" placeholder="Paste a pack code, like RLCH1-3fK9a"><button type="button" class="pbtn" id="ldCode">Load</button></div>
+      </div>
+    </aside>
+  </div>
+</div></section>
+
+<section class="band" id="list" style="padding-top:0"><div class="wrap">
+  <h2>The full list</h2>
+  <div class="filters">
+    <label for="q">Search<input id="q" type="search" placeholder="Name, developer or feature"></label>
+    <div class="seg" role="group" aria-label="Addon Manager">
+      <button type="button" data-k="all" aria-pressed="true">All</button>
+      <button type="button" data-k="in" aria-pressed="false">In Addon Manager</button>
+      <button type="button" data-k="out" aria-pressed="false">Outside it</button>
+    </div>
+    <label for="fc">Career<select id="fc"><option value="">Any</option><option value="m">Manager</option><option value="p">Player</option></select></label>
+    <label for="fr">Review<select id="fr"><option value="">Any</option><option value="approved">Approved list</option><option value="pending">Awaiting review</option><option value="community">Not reviewed by STA/Elekid</option></select></label>
+    <label for="fd">Developer<select id="fd"><option value="">Any</option></select></label>
+    <span class="count" id="count"></span>
+  </div>
+  <div class="scroll">
+    <table class="stack" id="tbl">
+      <thead><tr><th>Addon</th><th>Developer</th><th>Version</th><th>Made for</th><th>Careers</th><th>Addon Manager</th><th>Review</th><th>Needs / clashes</th></tr></thead>
+      <tbody id="rows"></tbody>
+    </table>
+  </div>
+  <p class="note">“Made for beta.35” comes from the addon's own addon.json. On beta.36 the Addon Manager shows a version warning but still loads it; r1nnit reports his addons work on beta.36.</p>
+</div></section>
+
+<section class="band" id="clash" style="background:var(--panel)"><div class="wrap cols">
+  <div>
+    <h2>Can't be in the same save</h2>
+    <p class="lede" style="margin:0 0 10px">Declared in the addons' addon.json files. The manager won't let a save pick both. Clashes through a shared library are worked out from what each addon requires.</p>
+    <div id="clashes"></div>
+  </div>
+  <div>
+    <h2>Worth knowing</h2>
+    <div class="panel" style="margin-bottom:14px">
+      <h3>Possible overlaps (not declared)</h3>
+      <ul>
+        <li><b>Auto training</b> (Kikubay), <b>Training coach</b> (Milan) and <b>Staff Rework</b> (Billy) all automate weekly training. Pick one.</li>
+        <li><b>My Car Presets</b> (r1nnit) and <b>Team Kit Studio</b> (Kikubay) both send car items through BakkesMod: test them together before a long save.</li>
+        <li><b>Pro presets</b> is in Milan's pack as a port of Matiyo's RLCareerProPresets. Inside the manager, use the port.</li>
+      </ul>
+    </div>
+    <div class="panel" style="margin-bottom:14px">
+      <h3>Works better together</h3>
+      <p><b>First Touch Awards</b> counts Regional Open winners with <b>Archives</b>, adds results from <b>RLCS 1v1 &amp; 2v2</b> and <b>Esports World Cup</b>, and lets you pick new titles with <b>In-game title pick</b>.</p>
+      <p><b>Youth Academy</b> needs Milan's <b>Club business</b> and Billy's <b>Staff Rework</b> both turned on.</p>
+    </div>
+    <div class="panel">
+      <h3>Why some tools run outside</h3>
+      <p>The Addon Manager runs its own copy of the game in <code>Documents\RLC Hub Addon Manager</code>, with its own saves in <code>rl-career-hub (AppData)</code> there. Launchers and installers that look for the normal install (<code>%LOCALAPPDATA%\Programs\RL Career Hub</code>, <code>%APPDATA%\rl-career-hub</code>) work on the normal game, not on that copy.</p>
+    </div>
+  </div>
+</div></section>
+</main>
+
+<footer class="band"><div class="wrap">
+  <p>How this list is checked: each repo is read for an <code>addon.json</code> in the format of the Addon Manager's <a href="https://github.com/Dizuyte/RLC-Hub-Addon-Manager/blob/main/docs/ADDONS.md">addon guide</a>. Versions are the latest release tag; IDs, careers, requirements and conflicts come from each addon.json. Review status is as posted on the RLCH Discord. Kikubay's addons were read from the MyAddons v1.6 release zip.</p>
+  <p>Not checked: where Filiphi's Modifier addon pack (the <code>modifier-*</code> IDs other addons list as conflicts) is published. Milan's v1.7.0 notes say it was tested alongside it; the Modifier repo only documents the standalone launcher.</p>
+  <ul id="src"></ul>
+  <p>Fan-made reference, not affiliated with RL Career Hub, STA or Elekid. Each addon belongs to its author.</p>
+</div></footer>
+
+<script>
+{
+const MIL='https://github.com/Dizuyte/RLCH-Addons-Milan', KIK='https://github.com/Kikubay/RLC-MyAddon', R1='https://github.com/r1nnit/', BIL='https://github.com/billyjackson7/youth-academy-staff-rework';
+const r1note='r1nnit: works on beta.36, checked 30/11/2026';
+const A=[
+['Archives','archives','Milan','1.3.2','36','mp','native','approved',MIL,'Liquipedia-style tab: every season, region and event, the RLCS ranking and a page per team.'],
+['Better betting','better-betting','Milan','1.0.1','36','m','native','approved',MIL,'Combo slips of 2 to 10 picks; 1v1, 2v2 and EWC matches on the book too.',[],['modifier-betting']],
+['Pro camera for the bots','bot-cam','Milan','1.3.1','36','mp','native','approved',MIL,'Pro-style camera when you watch from a bot\'s view. Needs BakkesMod.'],
+['Club business','club-business','Milan','1.3.1','36','m','native','approved',MIL,'Club store, stream studio and a bootcamp other clubs rent, for weekly money and followers.',[],['modifier-late']],
+['Club offers','club-offers','Milan','1.3.2','36','m','native','approved',MIL,'Other clubs offer you their job, based on your reputation as a manager.'],
+['1v1 & 2v2 titles','duel-titles','Milan','1.0.1','36','mp','native','approved',MIL,'Titles above the car for winners of the game\'s own 1v1 and 2v2 events.'],
+['Esports World Cup','ewc','Milan','1.3.1','36','m','native','approved',MIL,'3v3 EWC between Major 2 and the LCQ: 15 invited clubs, GSL groups, $1M prize pool.',['rlc-events']],
+['Facility rent','facility-rent','Milan','1.3.1','36','m','native','approved',MIL,'Your biggest facility costs 1.5% of its price in rent each month.',['rlc-staff'],['modifier-late']],
+['Media offers warning','media-warning','Milan','1.3.1','36','m','native','approved',MIL,'Red warning when a media trip would make a player miss an event.',['rlc-staff']],
+['Monthly expenses mail','monthly-expenses','Milan','1.3.1','36','m','native','approved',MIL,'Accountant mail on the 1st: wages, coach, scouts, rent.',['rlc-staff']],
+['Multiple World Champion title','multi-world-champion','Milan','1.3.1','36','mp','native','approved',MIL,'“2x RLCS World Champion”, “3x…” above repeat winners\' cars.'],
+['My career','my-career','Milan','1.3.1','36','m','native','approved',MIL,'Office > My career: your clubs, why you left, titles and ranking by season.',[],['modifier-late']],
+['Pro presets','pro-presets','Milan','1.3.1','36','mp','native','approved',MIL,'Bots drive with their pro\'s real presets. Port of RLCareerProPresets by Matiyo.'],
+['RLCS 1v1 & 2v2','rlcs-1v1-2v2','Milan','1.3.2','36','m','native','approved',MIL,'RLCS 1v1 and 2v2 Opens in every region and World Championships, with your own players.',['rlc-events']],
+['Scout levels','scout-levels','Milan','1.3.1','36','m','native','approved',MIL,'Scouts get levels 1 to 3; new careers start with no scout.',['rlc-staff'],['modifier-club']],
+['Starting transfer budget','start-budget','Milan','1.3.1','36','m','native','approved',MIL,'Choose the starting transfer budget on the new-career screen.'],
+['In-game title pick','title-pick','Milan','1.3.1','36','mp','native','approved',MIL,'Pick each player\'s title above the car. From RL Career+ by Jinxy.'],
+['Training coach','training-coach','Milan','1.3.1','36','m','native','approved',MIL,'$750 a week coach who runs training every week.',['rlc-staff']],
+['World editor: automatic replacement','world-editor-autosub','Milan','1.3.1','36','mp','native','approved',MIL,'Moving a player in the World editor fills his old spot with the closest free agent.'],
+['My Car Presets','car-presets','r1nnit','2.7.6','35','mp','native','community',R1+'My-Car-Presets-RLCH-ADDON/releases','Up to 8 presets for your own car, start from a pro\'s look, wear it in career matches. Needs BakkesMod.',[],[],r1note],
+['Play as a Pro','play-as-pro','r1nnit','1.0.1','35','p','native','community',R1+'Play-as-a-Pro-RLCH-ADDON','Start a player career as a real pro of your club, with his rating, contract and titles.',[],[],r1note],
+['Menu Colors','menu-colors','r1nnit','1.3.3','35','mp','native','community',R1+'Menu-Colors-RLCH-ADDON/releases','Colors tab: 12 themes, a color wheel and the page background; other addons follow it.',[],[],r1note],
+['Sim the Rest','sim-rest','r1nnit','1.1.3','35','mp','native','community',R1+'Sim-the-Rest-RLCH-ADDON/releases','Sim the rest of a career game from the match screen, from the live score and clock.',[],[],r1note],
+['First Touch Awards','first-touch-awards','Axou','1.0.1','35','mp','native','community','https://github.com/JustAxou/First-Touch-Awards-Add-on/releases','End-of-season awards ceremony with animated reveal, prize money, titles and posts on Y.',[],[],'Axou: works with every addon, checked 28/11/2026'],
+['Records Book','records-book','Yami','1.2.1','35','mp','native','community','https://github.com/Peacestan/records-book/releases','Records tab with 19 top-10s (game, season, career, team) and a popup when one falls.',[],[],'Release v1.2.1; its addon.json still says 1.1.0'],
+['Staff Rework','staff-rework','Billy','2.1.6','35','m','native','community',BIL,'Nine staff roles with HQ unlocks, training automation, playstyles, scouting upgrades.',[],['rlc-staff','scout-levels','training-coach','media-warning','modifier-club','modifier-club-engine']],
+['Youth Academy','youth-academy','Billy','2.1.3','35','m','native','community',BIL,'Build an academy, scout and develop prospects, loan signed youth players.',['club-business','staff-rework'],['modifier-academy']],
+['Auto training','auto-training','Kikubay','1.0.1','36','mp','native','pending',KIK,'Weekly training is simulated for you, as if you did it by hand.'],
+['Board Watch','board-watch','Kikubay','1.0.0','36','mp','native','pending',KIK,'Every board promise and expectation with its deadline; flags the ones about to expire.'],
+['Controller Support','ui-controller-nav','Kikubay','1.2.2','36','mp','native','pending',KIK,'Navigate the hub with an Xbox or DualShock controller.'],
+['Inbox Zero','inbox-zero','Kikubay','1.0.0','36','mp','native','pending',KIK,'Read All button to clear messages, chats and mentions in one click.'],
+['Keep Game Open','keep-game-open','Kikubay','1.1.0','36','mp','native','pending',KIK,'Keeps Rocket League running between matches instead of relaunching it.'],
+['Map Selector','map-selector','Kikubay','1.1.0','36','mp','native','pending',KIK,'Pick a standard map for every match, or a random one.'],
+['Mod menu','mod-menu','Kikubay','1.1.0','36','mp','native','pending',KIK,'MOD MENU tab to edit money, ratings, contracts and status, with undo and save backups.'],
+['Team Kit Studio','team-kit-studio','Kikubay','1.0.0','36','m','native','pending',KIK,'Make team kits from real decals and club colours; preview in game through BakkesMod.'],
+['AutoScale','ui-auto-fit','Kikubay','1.0.1','36','mp','native','pending',KIK,'Scales the hub UI to the game window; 1080p stays at 1x.'],
+['Modifier','ext-modifier','FilstaNet (filip.223w)','0.14','36','mp','standalone','approved','https://github.com/FilstaNet/carrer-mod-modifier/releases','Big overhaul: facilities, hosting, academy, custom tournaments, sponsors, organisation market, music bar.',[],[],'Own launcher (RL Career Hub - Modifier.exe). An Addon Manager pack is referenced by other addons; see footer.'],
+['RL Career Pro Presets','ext-propresets','Matiyo (Managone)','1.0','','mp','ported','approved','https://github.com/Managone/RLCareerProPresets','Every bot uses one of its pro\'s real presets, from ~78,000 pro replays.',[],[],'Its installer patches the normal game. Inside the manager, use “Pro presets” in Milan\'s pack.'],
+['RL Career+','ext-careerplus','Jinxy','1.2.1','35/36','mp','standalone','approved','https://github.com/jinxy6/RL-Career-Plus','Pro Life hub, chemistry, staff rework, cross-region transfers, crowd audio, Italian.',[],[],'Own launcher that finds the normal install. Its title pick is ported into Milan\'s pack.'],
+['RLCareer Overhaul','ext-overhaul','Ettyg99','0.10.57','35/36','m','standalone','pending','https://github.com/ettygdev/RLCareer-Overhaul','Bot behaviour, broadcast HUD, garage and cosmetics, coaching, equipment, timeouts.',[],[],'Own launcher beside RL Career Hub.exe. Player Career untested by its author.'],
+['RL Career Casters','ext-casters','adpulsipher','2.6.1','','mp','separate','approved','https://github.com/adpulsipher/rl-casters-engine','Live broadcast-style commentary from Rocket League\'s Stats API, with voice packs.',[],[],'Commentary works in any match. Season context reads the normal game\'s saves, not the manager\'s copy.'],
+['RL Bots Online','ext-bots','zekromrl123-art','2 Dec build','','','separate','approved','https://github.com/zekromrl123-art/rl-bots-online','Online series with friends and bots over RLBot: servers, ranked, tournaments, challenges.',[],[],'Standalone app with its own matches. Beta, Europe only for now.']
+].map(a=>({n:a[0],id:a[1],dev:a[2],v:a[3],g:a[4],c:a[5],k:a[6],s:a[7],url:a[8],d:a[9],req:a[10]||[],con:a[11]||[],note:a[12]||''}));
+const LIB={'rlc-events':'RLCS events (shared library)','rlc-staff':'RLC Enhancer staff (shared library)','modifier-betting':'Modifier: Betting','modifier-club':'Modifier: Club','modifier-late':'Modifier: Late game','modifier-academy':'Modifier: Academy','modifier-club-engine':'Modifier: Club engine'};
+const byId={};A.forEach((a,i)=>{a.i=i;if(a.id)byId[a.id]=a});
+const nm=id=>byId[id]?byId[id].n:(LIB[id]||id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const inside=a=>a.k==='native';
+const K={native:'Yes, addon',ported:'Use Milan\'s port',standalone:'No, own launcher',separate:'Separate app'};
+const RV={approved:'Approved list',pending:'Awaiting STA/Elekid review',community:'Not reviewed by STA/Elekid'};
+const CR=c=>c==='mp'?'Manager & player':c==='m'?'Manager':c==='p'?'Player':'n/a';
+const $=id=>document.getElementById(id);
+
+// clashes: declared both ways, plus through a library one side requires
+const pairs=new Map();
+const addP=(x,y,why)=>{if(x===y)return;const k=[x,y].sort().join('|');if(!pairs.has(k))pairs.set(k,{a:[x,y].sort(),why})};
+A.forEach(a=>a.con.forEach(c=>addP(a.id,c,'Declared by '+a.n)));
+A.forEach(a=>a.con.forEach(c=>A.forEach(b=>{if(b.req.includes(c))addP(a.id,b.id,b.n+' needs '+nm(c)+', which '+a.n+' blocks')})));
+const clashOf=id=>[...pairs.values()].filter(p=>p.a.includes(id)).map(p=>p.a[0]===id?p.a[1]:p.a[0]);
+$('clashes').innerHTML=[...pairs.values()].sort((p,q)=>nm(p.a[0]).localeCompare(nm(q.a[0]))).map(p=>`<div class="clash"><span>${esc(nm(p.a[0]))}</span><span class="vs">VS</span><span>${esc(nm(p.a[1]))}</span><span class="why">${esc(p.why)}</span></div>`).join('');
+
+// scoreboard
+const groups=list=>{const g={};list.forEach(a=>{const d=a.k==='native'?a.dev:'Outside the manager';(g[d]=g[d]||[]).push(a)});return g};
+const chips=list=>Object.entries(groups(list)).map(([d,l])=>`<div class="grp"><h3>${esc(d)} · ${l.length}</h3><div class="chips">${l.map(a=>`<button type="button" class="chip${a.s==='pending'?' pend':''}" data-i="${a.i}">${esc(a.n)}</button>`).join('')}</div></div>`).join('');
+const IN=A.filter(inside),OUT=A.filter(a=>!inside(a));
+$('nIn').textContent=IN.length;$('nOut').textContent=OUT.length;
+$('chipsIn').innerHTML=chips(IN);$('chipsOut').innerHTML=chips(OUT);
+
+// builder state
+const bs={c:'m',p:[]};
+try{Object.assign(bs,JSON.parse(localStorage.getItem('rlch-pack')||'{}'))}catch(e){}
+if(!Array.isArray(bs.p))bs.p=[];bs.p=bs.p.filter(id=>byId[id]);if(bs.c!=='p')bs.c='m';
+const has=id=>bs.p.includes(id);
+// filters
+const devs=[...new Set(A.map(a=>a.dev))];
+$('fd').innerHTML+=devs.map(d=>`<option>${esc(d)}</option>`).join('');
+const st={k:'all',q:'',c:'',r:'',d:''};
+try{Object.assign(st,JSON.parse(localStorage.getItem('rlch-filters')||'{}'))}catch(e){}
+const dep=a=>{const r=a.req.map(x=>'Needs '+esc(nm(x)));const c=clashOf(a.id).map(x=>'<span class="x">Not with '+esc(nm(x))+'</span>');return [...r,...c].join('<br>')||'—'};
+function draw(){
+  const q=st.q.trim().toLowerCase();
+  const L=A.filter(a=>(st.k==='all'||(st.k==='in')===inside(a))&&(!st.c||a.c.includes(st.c))&&(!st.r||a.s===st.r)&&(!st.d||a.dev===st.d)&&(!q||(a.n+' '+a.dev+' '+a.d+' '+a.id).toLowerCase().includes(q)));
+  $('rows').innerHTML=L.length?L.map(a=>`<tr id="r${a.i}"><td class="first"><div class="nm"><a href="${esc(a.url)}">${esc(a.n)}</a></div><div class="ds">${esc(a.d)}</div>${a.note?`<div class="note">${esc(a.note)}</div>`:''}<button type="button" class="add" id="ad-${esc(a.id)}" data-id="${esc(a.id)}" aria-pressed="${has(a.id)}">${has(a.id)?'In your pack':'Add to pack'}</button></td><td>${esc(a.dev)}</td><td class="nw">${esc(a.v)}</td><td class="nw">${a.g?'beta.'+esc(a.g):'—'}</td><td>${CR(a.c)}</td><td><span class="pill p-${a.k}">${K[a.k]}</span></td><td><span class="rv ${a.s}">${RV[a.s]}</span></td><td class="dep">${dep(a)}</td></tr>`).join(''):`<tr><td colspan="8" class="empty">No addon matches these filters.</td></tr>`;
+  $('count').textContent=L.length+' of '+A.length+' shown';
+  document.querySelectorAll('#list .seg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===st.k));
+  $('q').value=st.q;$('fc').value=st.c;$('fr').value=st.r;$('fd').value=st.d;
+  try{localStorage.setItem('rlch-filters',JSON.stringify(st))}catch(e){}
+}
+document.querySelectorAll('#list .seg button').forEach(b=>b.addEventListener('click',()=>{st.k=b.dataset.k;draw()}));
+$('q').addEventListener('input',e=>{st.q=e.target.value;draw()});
+[['fc','c'],['fr','r'],['fd','d']].forEach(([id,k])=>$(id).addEventListener('change',e=>{st[k]=e.target.value;draw()}));
+document.querySelectorAll('.chip').forEach(b=>b.addEventListener('click',()=>{
+  Object.assign(st,{k:'all',q:'',c:'',r:'',d:''});draw();
+  const tr=$('r'+b.dataset.i);if(!tr)return;
+  tr.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'center'});
+  tr.classList.add('hit');setTimeout(()=>tr.classList.remove('hit'),1800);
+}));
+draw();
+
+// builder
+const HID=['rlc-events','rlc-staff'];
+const EXTRA={'ext-modifier':{how:'Download “RL Career Hub - Modifier.exe” from its releases and start the game through it.',launch:1},'ext-propresets':{how:'Unzip RLCareerProPresets-v1.0.zip and run install.cmd. Run it again after every RL Career Hub update.'},'ext-careerplus':{how:'Run “RL Career Hub - Career+.exe”. It finds your normal install.',launch:1},'ext-overhaul':{how:'Put RLCareer-Overhaul.exe beside RL Career Hub.exe and start the Hub through it.',launch:1,tool:'BakkesMod and RLBot'},'ext-casters':{how:'Run RL Career Casters Setup from the latest release. It can download public voice packs for you.'},'ext-bots':{how:'Put RLBotsOnline.exe in a folder of its own and run it.',tool:'RLBot v5'}};
+const TOOL={'bot-cam':'BakkesMod','car-presets':'BakkesMod','team-kit-studio':'BakkesMod'};
+const SRCN={Milan:'RLCH-Addons-Milan v1.7.0',Kikubay:'Kikubay MyAddons v1.6',Billy:'Youth Academy & Staff Rework v2.1'};
+const PRE={'Milan full pack':{c:'m',p:A.filter(a=>a.dev==='Milan').map(a=>a.id)},'Player career':{c:'p',p:['play-as-pro','car-presets','menu-colors','sim-rest','records-book','first-touch-awards','title-pick','archives','multi-world-champion','duel-titles']},'Quality of life':{p:['inbox-zero','board-watch','ui-auto-fit','keep-game-open','menu-colors','sim-rest']},'Clear':{p:[]}};
+const dl=a=>a.url.includes('/releases')?a.url:a.url+'/releases';
+const lst=l=>{const n=l.map(a=>'<b>'+esc(a.n)+'</b>');return n.length<2?n.join(''):n.slice(0,-1).join(', ')+' and '+n[n.length-1]};
+const deps=id=>{const out=new Set();const go=x=>{const a=byId[x];if(a)a.req.forEach(r=>{if(!out.has(r)){out.add(r);go(r)}})};go(id);return out};
+function resolve(){const full=new Set(bs.p),by={};bs.p.forEach(id=>deps(id).forEach(d=>{if(!has(d)){full.add(d);(by[d]=by[d]||[]).push(byId[id].n)}}));return {full,by}}
+// pack code: bit 0 = career (1 = player), bit i+1 = ORDER[i]; base62. ORDER is append-only so old codes keep working.
+const ORDER=['archives','better-betting','bot-cam','club-business','club-offers','duel-titles','ewc','facility-rent','media-warning','monthly-expenses','multi-world-champion','my-career','pro-presets','rlcs-1v1-2v2','scout-levels','start-budget','title-pick','training-coach','world-editor-autosub','car-presets','play-as-pro','menu-colors','sim-rest','first-touch-awards','records-book','staff-rework','youth-academy','auto-training','board-watch','ui-controller-nav','inbox-zero','keep-game-open','map-selector','mod-menu','team-kit-studio','ui-auto-fit','ext-modifier','ext-propresets','ext-careerplus','ext-overhaul','ext-casters','ext-bots'];
+const B62='0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz';
+const code=()=>{let n=bs.c==='p'?1n:0n;bs.p.forEach(id=>{const i=ORDER.indexOf(id);if(i>=0)n|=1n<<BigInt(i+1)});let s='';do{s=B62[Number(n%62n)]+s;n/=62n}while(n>0n);return 'RLCH1-'+s};
+const decode=txt=>{const t=txt.trim();const o=/^rlch:([mp]):(.*)$/i.exec(t);if(o)return {c:o[1].toLowerCase(),ids:o[2].split(',').map(s=>s.trim()).filter(Boolean)};
+  const m=/^(?:RLCH1-)?([0-9A-Za-z]+)$/.exec(t);if(!m)return null;let n=0n;for(const ch of m[1])n=n*62n+BigInt(B62.indexOf(ch));
+  return {c:(n&1n)?'p':'m',ids:ORDER.filter((id,i)=>(n>>BigInt(i+1))&1n)}};
+const save=()=>{try{localStorage.setItem('rlch-pack',JSON.stringify(bs))}catch(e){}};
+function upd(){const f=document.activeElement&&document.activeElement.id;save();rp();rb();draw();if(f&&$(f))$(f).focus()}
+function toggle(id,on){const i=bs.p.indexOf(id);if(on===undefined)on=i<0;if(on&&i<0)bs.p.push(id);if(!on&&i>=0)bs.p.splice(i,1);upd()}
+function drop(id){if(has(id))bs.p.splice(bs.p.indexOf(id),1);else bs.p=bs.p.filter(p=>!deps(p).has(id));upd()}
+$('presets').innerHTML=Object.keys(PRE).map(k=>`<button type="button" class="pbtn" data-pre="${esc(k)}">${esc(k)}</button>`).join('');
+function rp(){
+  const {by}=resolve(),g={};
+  A.forEach(a=>{const k=inside(a)?a.dev:'Outside the Addon Manager';(g[k]=g[k]||[]).push(a)});
+  $('pickList').innerHTML=Object.entries(g).map(([d,l])=>{const out=!inside(l[0]);return `<div><div class="pgh${out?' out':''}"><span>${esc(d)}${out?': own launcher or separate app':''}</span>${out?'':`<button type="button" class="pbtn" data-all="${esc(d)}">${l.every(a=>has(a.id))?'Remove all':'Add all'}</button>`}</div>${l.map(a=>{
+    const off=a.c&&!a.c.includes(bs.c),au=!has(a.id)&&by[a.id];
+    const m=au?'On because '+by[a.id].join(', ')+' needs it':[off?(a.c==='m'?'Manager careers only':'Player careers only'):CR(a.c),a.s==='pending'?'awaiting review':'',out?K[a.k].toLowerCase():''].filter(Boolean).join(', ');
+    return `<label class="prow${off?' off':''}${au?' auto':''}" for="pk-${esc(a.id)}"><input type="checkbox" id="pk-${esc(a.id)}" data-id="${esc(a.id)}"${has(a.id)||au?' checked':''}${au?' disabled':''}><span><span class="pn">${esc(a.n)}</span><br><span class="pm">${esc(m)}</span></span><span class="pv">${esc(a.v)}</span></label>`}).join('')}</div>`}).join('');
+  document.querySelectorAll('[data-c]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.c===bs.c));
+}
+function rb(){
+  const {full,by}=resolve();
+  const F=[...full].filter(id=>byId[id]).map(id=>byId[id]),libs=[...full].filter(id=>HID.includes(id));
+  const nat=F.filter(inside),ext=F.filter(a=>!inside(a)),pick=nat.filter(a=>has(a.id)),auto=nat.filter(a=>!has(a.id));
+  const C=[...pairs.values()].filter(p=>full.has(p.a[0])&&full.has(p.a[1])&&!HID.includes(p.a[0])&&!HID.includes(p.a[1]));
+  const W=[],car=bs.c==='m'?'manager':'player';
+  C.forEach(p=>W.push(['bad',`<b>${esc(nm(p.a[0]))}</b> and <b>${esc(nm(p.a[1]))}</b> can't be in the same save. ${esc(p.why)}.<div class="acts">${p.a.map(x=>`<button type="button" class="pbtn" data-drop="${esc(x)}">Drop ${esc(nm(x))}</button>`).join('')}</div>`]));
+  const wr=nat.filter(a=>!a.c.includes(bs.c));
+  if(wr.length)W.push(['warn',`${lst(wr)} ${wr.length>1?"don't":"doesn't"} run in a ${car} career. The manager greys ${wr.length>1?'them':'it'} out.`]);
+  const T=['auto-training','training-coach','staff-rework'].filter(id=>full.has(id)).map(id=>byId[id]);
+  if(T.length>1)W.push(['warn',`${lst(T)} ${T.length>2?'all':'both'} automate weekly training. Not a declared clash, but you probably want one.`]);
+  if(full.has('pro-presets')&&full.has('ext-propresets'))W.push(['warn','<b>Pro presets</b> in Milan\'s pack is the same mod as <b>RL Career Pro Presets</b>. The standalone patches the normal game only; inside the Addon Manager the port is all you need.']);
+  const L=ext.filter(a=>EXTRA[a.id].launch);
+  if(L.length&&nat.length)W.push(['warn',`${lst(L)} ${L.length>1?'start':'starts'} the normal game through ${L.length>1?'their':'its'} own launcher, so your Addon Manager addons won't load there. Play them in separate saves.`]);
+  if(L.length>1)W.push(['warn',`${lst(L)} each start the game their own way, one at a time.${full.has('ext-careerplus')?' RL Career+ says it isn\'t tested with other launcher add-ons.':''}`]);
+  if(full.has('car-presets')&&full.has('team-kit-studio'))W.push(['info','<b>My Car Presets</b> and <b>Team Kit Studio</b> both send car items through BakkesMod. Test them together before a long save.']);
+  if(full.has('ext-casters')&&nat.length)W.push(['info','<b>RL Career Casters</b> commentates any match, but its season context reads the normal game\'s saves, not the Addon Manager\'s copy.']);
+  const b5=nat.filter(a=>a.g==='35');if(b5.length)W.push(['info',`${lst(b5)} ${b5.length>1?'were':'was'} made for beta.35. Expect a version warning in the manager on beta.36.`]);
+  const pe=F.filter(a=>a.s==='pending');if(pe.length)W.push(['info',`${lst(pe)} ${pe.length>1?'are':'is'} still waiting for STA/Elekid review.`]);
+  const dv=new Set(nat.map(a=>a.dev));if(dv.size>1)W.push(['info',`This save mixes ${dv.size} developers, so the manager will show its mixed-authors warning. That's expected.`]);
+  const tl={};F.forEach(a=>{const t=TOOL[a.id]||(EXTRA[a.id]&&EXTRA[a.id].tool);if(t)(tl[t]=tl[t]||[]).push(a)});
+  Object.entries(tl).forEach(([t,l])=>W.push(['info',`Needs ${esc(t)}: ${lst(l)}.`]));
+  const o={bad:0,warn:1,info:2};W.sort((x,y)=>o[x[0]]-o[y[0]]);
+  $('pWarn').innerHTML=W.map(w=>`<div class="w ${w[0]}">${w[1]}</div>`).join('')||(F.length?'<div class="w info">Nothing to watch out for in this pack.</div>':'');
+  $('pCount').textContent=F.length;
+  $('pLab').textContent=(F.length===1?'addon':'addons')+(libs.length?` + ${libs.length} shared ${libs.length>1?'libraries':'library'}`:'');
+  const st2=$('pStat');st2.className='stat '+(C.length?'bad':'ok');st2.textContent=C.length?C.length+(C.length>1?' clashes':' clash'):'No clashes';
+  $('sumTxt').textContent=`${F.length} in your pack, ${C.length?C.length+(C.length>1?' clashes':' clash'):'no clashes'}`;
+  const S2=[];
+  if(nat.length){
+    S2.push('Install <a href="https://github.com/Dizuyte/RLC-Hub-Addon-Manager/releases">RLC Hub Addon Manager v1.2.1</a>: extract the zip, close RL Career Hub, run <i>Install RLC Hub Addon Manager.bat</i>, then always start with its shortcut.');
+    const src={};nat.forEach(a=>{const u=dl(a);(src[u]=src[u]||{n:SRCN[a.dev],l:[]}).l.push(a.n)});
+    S2.push('Download:<ul>'+Object.entries(src).map(([u,s])=>`<li>${s.n?`<a href="${esc(u)}">${esc(s.n)}</a>: ${esc(s.l.join(', '))}`:`<a href="${esc(u)}">${esc(s.l.join(', '))}</a>`}${u===MIL+'/releases'&&libs.length?` <span class="sub">Also keep the shared ${libs.map(x=>'<code>'+esc(x)+'</code>').join(' and ')} folder${libs.length>1?'s':''}.</span>`:''}</li>`).join('')+'</ul>');
+    S2.push('Unzip the addon folders into <code>Documents\\RLC Hub Addon Manager\\addons</code> and restart the Addon Manager.');
+    S2.push(`Start a new ${car} career and turn these On above Start: ${esc(pick.map(a=>a.n).join(', '))}.${auto.length?` <span class="sub">${auto.map(a=>esc(a.n)+' turns on too ('+esc(by[a.id].join(', '))+' needs it)').join('; ')}.</span>`:''}`);
+  }
+  ext.forEach(a=>S2.push(`<b>${esc(a.n)}</b>: ${esc(EXTRA[a.id].how)} <a href="${esc(dl(a))}">Download</a>`));
+  $('pSteps').innerHTML=S2.length?S2.map(s=>'<li>'+s+'</li>').join(''):'<li class="sub" style="list-style:none;margin-left:-20px">Tick addons on the left, or start from a preset.</li>';
+  let t='';
+  if(F.length){
+    t=`My RLCH modpack (${car} career)\n`;
+    if(nat.length)t+='RLC Hub Addon Manager v1.2.1, RL Career Hub 0.2.0-beta.36\n'+pick.map(a=>`• ${a.n} ${a.v} (${a.dev})`).join('\n')+'\n'+(auto.length?'Turns on by itself: '+auto.map(a=>a.n).join(', ')+'\n':'');
+    if(ext.length)t+='Outside the Addon Manager:\n'+ext.map(a=>`• ${a.n} ${a.v} (${a.dev})`).join('\n')+'\n';
+    t+='Pack code: '+code();
+  }
+  $('out').value=t;$('out').placeholder='Your list appears here.';
+}
+const copy=async(txt,what)=>{if(!txt){$('cpMsg').textContent='Your pack is empty.';return}try{await navigator.clipboard.writeText(txt);$('cpMsg').textContent=what+' copied.'}catch(e){$('outD').open=true;$('out').value=txt;$('out').select();$('cpMsg').textContent='Copy is blocked here: the text is selected below.'}};
+$('pickList').addEventListener('change',e=>{const id=e.target.dataset&&e.target.dataset.id;if(id)toggle(id,e.target.checked)});
+$('pickList').addEventListener('click',e=>{const b=e.target.closest('[data-all]');if(!b)return;const l=A.filter(a=>inside(a)&&a.dev===b.dataset.all);const all=l.every(a=>has(a.id));l.forEach(a=>{const i=bs.p.indexOf(a.id);if(all&&i>=0)bs.p.splice(i,1);if(!all&&i<0)bs.p.push(a.id)});upd()});
+$('pWarn').addEventListener('click',e=>{const b=e.target.closest('[data-drop]');if(b)drop(b.dataset.drop)});
+$('rows').addEventListener('click',e=>{const b=e.target.closest('.add');if(b)toggle(b.dataset.id)});
+document.querySelectorAll('[data-c]').forEach(b=>b.addEventListener('click',()=>{bs.c=b.dataset.c;upd()}));
+$('presets').addEventListener('click',e=>{const b=e.target.closest('[data-pre]');if(!b)return;const p=PRE[b.dataset.pre];bs.p=p.p.slice();if(p.c)bs.c=p.c;upd()});
+$('cpList').addEventListener('click',()=>{rb();copy($('out').value,'List')});
+$('cpCode').addEventListener('click',()=>copy(bs.p.length?code():'','Pack code'));
+$('ldCode').addEventListener('click',()=>{const r=decode($('code').value);if(!r){$('cpMsg').textContent='That isn\'t a pack code. It looks like RLCH1-3fK9a.';return}const ok=r.ids.filter(id=>byId[id]);bs.c=r.c;bs.p=[...new Set(ok)];upd();$('cpMsg').textContent=`Loaded ${ok.length} addon${ok.length===1?'':'s'}`+(r.ids.length>ok.length?`, skipped ${r.ids.length-ok.length} unknown`:'')+'.'});
+if(!bs.p.length)bs.p=['archives','rlcs-1v1-2v2','ewc','title-pick','first-touch-awards','records-book','training-coach','auto-training'];
+rp();rb();draw();
+
+// sources
+const S=[['RLC Hub Addon Manager','https://github.com/Dizuyte/RLC-Hub-Addon-Manager'],['RLCH-Addons-Milan',MIL],['Kikubay RLC-MyAddon',KIK],['r1nnit addons','https://github.com/r1nnit'],['First Touch Awards','https://github.com/JustAxou/First-Touch-Awards-Add-on'],['Records Book','https://github.com/Peacestan/records-book'],['Youth Academy & Staff Rework',BIL],...A.filter(a=>!inside(a)).map(a=>[a.n,a.url])];
+$('src').innerHTML=S.map(([t,u])=>`<li><a href="${esc(u)}">${esc(t)}</a></li>`).join('');
+}
+</script>
+</body>
+</html>

@@ -17,7 +17,7 @@
 :root{color-scheme:light dark;--bg:light-dark(#ffffff,#0b1220);--ink:light-dark(#0c1424,#e8eefc);--mute:light-dark(#4d5a70,#9fb0cc);--line:light-dark(#dfe5ef,#25324a);--panel:light-dark(#f3f6fb,#121b2e);--blue:#0d5bff;--blueT:light-dark(#0a47cc,#6fa2ff);--orange:#ff7a00;--orangeT:light-dark(#b35300,#ffa04d);--bsoft:light-dark(#e6eeff,#14254a);--osoft:light-dark(#fff0e2,#3a2410)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-html{scroll-padding-top:20px}
+html{scroll-padding-top:72px}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Saira,system-ui,sans-serif;overflow-x:clip}
 a{color:var(--blueT)}
 .wrap{max-width:1240px;margin:0 auto}
@@ -130,6 +130,84 @@ summary{cursor:pointer;font-size:14px;color:var(--mute)}
 .add[aria-pressed=true]{background:var(--blue);color:#fff}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 .sum{display:none}
+#getBox{border-bottom:1px solid var(--line);padding-bottom:14px}
+.go{background:var(--blue);border-color:var(--blue);color:#fff;font-weight:600}
+.go:hover{border-color:var(--ink)}
+.pbtn:disabled{opacity:.5;cursor:wait}
+.bar{height:8px;border-radius:99px;background:var(--panel);overflow:hidden;margin-top:8px}
+.bar i{display:block;height:100%;width:0;background:var(--blue);transition:width .2s}
+#getMsg{margin:8px 0 0}
+#submit .subgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:24px;align-items:start}
+#subForm{display:flex;flex-direction:column;gap:12px}
+#subForm label{display:flex;flex-direction:column;gap:4px;font-size:14px;color:var(--mute)}
+#subForm input{width:100%}
+#subForm textarea{min-height:80px;font:16px/1.4 Saira,sans-serif;margin:0}
+.subs{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(300px,100%),1fr));gap:12px}
+.scard{border:1px solid var(--line);border-radius:12px;padding:14px 16px;display:flex;flex-direction:column;gap:6px;background:var(--bg)}
+.scard.v{border-color:var(--blue)}
+.sh{display:flex;justify-content:space-between;align-items:start;gap:10px}
+.sh a{font-weight:600;color:var(--ink);overflow-wrap:anywhere}
+.p-unver{border:1px dashed var(--orange);color:var(--orangeT);background:transparent}
+.scard p{margin:0}
+.scard q{font-size:14px;color:var(--mute)}
+.adm{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+.adm .pbtn{min-height:34px;font-size:13px}
+.subhead{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px}
+.subhead h3{margin:0;font:600 17px Saira,sans-serif}
+#admin{margin-top:20px;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+@media(max-width:800px){#submit .subgrid{grid-template-columns:minmax(0,1fr)}}
+a.brand{font:800 22px/1 "Saira Condensed",sans-serif;color:var(--ink);text-decoration:none;white-space:nowrap}
+.topbar{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+.tb{display:flex;flex-wrap:wrap;align-items:center;gap:6px 22px;padding:10px max(5vw,16px)}
+.tnav{display:flex;flex-wrap:wrap;gap:4px 18px;font-weight:600;font-size:15px}
+.tnav a{color:var(--ink);text-decoration:none;padding:8px 0}
+.tnav a:hover{color:var(--blueT)}
+#who{margin-left:auto;display:flex;align-items:center;gap:10px;font-size:14px}
+#who img{width:30px;height:30px;border-radius:50%}
+.discord{background:#5865f2;border-color:#5865f2;color:#fff;font-weight:600;text-decoration:none;display:inline-flex;align-items:center}
+body.paged>header.band,body.paged>main{display:none}
+#view{padding-top:clamp(20px,3vw,40px)}
+.crumb{font-size:14px;color:var(--mute);margin:0 0 14px}
+.mhead{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px 32px;align-items:end;border-bottom:4px solid var(--blue);padding-bottom:18px}
+.mhead .lede{margin-top:8px}
+.pills{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.mstats{display:flex;gap:22px;align-items:end}
+.mstats div{display:flex;flex-direction:column}
+.mstats b{font:800 clamp(30px,4vw,42px)/1 "Saira Condensed",sans-serif}
+.mstats span{font-size:13px;color:var(--mute)}
+.pbtn[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:#fff}
+.acts2{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 0}
+.acts2 a.pbtn{display:inline-flex;align-items:center;text-decoration:none}
+.mcols{display:grid;grid-template-columns:minmax(0,1fr) minmax(260px,340px);gap:24px;margin-top:22px;align-items:start}
+.mside{display:flex;flex-direction:column;gap:12px}
+.mside h3{margin:0 0 6px;font:600 16px Saira,sans-serif}
+.mside dl{margin:0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px;font-size:14px}
+.mside dt{color:var(--mute)}
+.mside dd{margin:0}
+.mside ul{margin:0;padding-left:18px;font-size:14px}
+.md{border:1px solid var(--line);border-radius:12px;padding:16px 20px;overflow-x:auto}
+.md img{max-width:100%;height:auto;border-radius:8px}
+.md h1,.md h2,.md h3{font-family:Saira,sans-serif;line-height:1.2;margin:1.2em 0 .4em}
+.md h1{font-size:26px}.md h2{font-size:21px}.md h3{font-size:18px}
+.md table{display:block;overflow-x:auto;font-size:14px}
+.md td,.md th{border-bottom:1px solid var(--line)}
+.md pre,.md code{font-size:13px}
+.md pre.txt{white-space:pre-wrap;font:14px/1.55 Saira,sans-serif;margin:0}
+.rel{border-top:1px solid var(--line);padding:8px 0}
+.rel summary{font-size:14px;color:var(--ink)}
+.rel .md{border:0;padding:6px 0 0;font-size:14px}
+.ahead{display:flex;gap:20px;align-items:center;border-bottom:4px solid var(--blue);padding-bottom:18px}
+.av{width:96px;height:96px;border-radius:50%;background:var(--bsoft);display:grid;place-items:center;overflow:hidden;flex:none;font:800 36px "Saira Condensed",sans-serif;color:var(--blueT)}
+.av{position:relative}
+.av img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.acards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(280px,100%),1fr));gap:12px;margin-top:20px}
+.acard{border:1px solid var(--line);border-radius:12px;padding:14px 16px;display:flex;flex-direction:column;gap:6px;text-decoration:none;color:var(--ink)}
+.acard:hover{border-color:var(--blue)}
+.acard b{font-size:16px}
+.acard .ds{flex:1}
+.sl{font-size:13px;color:var(--mute);margin-top:2px}
+.toast{background:var(--osoft);border:1px solid var(--orange);border-radius:8px;padding:6px 10px}
+@media(max-width:800px){.mhead,.mcols{grid-template-columns:minmax(0,1fr)}.ahead{flex-direction:column;align-items:start}.av{width:72px;height:72px}}
 @media(max-width:900px){.build{grid-template-columns:minmax(0,1fr)}.pack{position:static}.sum{display:flex;position:sticky;top:0;z-index:2}}
 @media(max-width:760px){.field{grid-template-columns:minmax(0,1fr)}.half.out{border-left:0;border-top:1px solid var(--line)}.meta{text-align:left}}
 @media(max-width:600px){.score{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.mid{grid-column:1/-1;grid-row:1}.side{padding:10px 12px;gap:10px}.count{margin-left:0;width:100%}table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 0}.stack td::before{content:attr(data-l);color:var(--mute);font-size:13px;flex:none}.stack td.first{display:block}.stack td.first::before{content:none}.clash{grid-template-columns:minmax(0,1fr)}.clash .vs{padding:0}}
@@ -138,12 +216,14 @@ summary{cursor:pointer;font-size:14px;color:var(--mute)}
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
 <body>
+<div class="topbar"><div class="tb"><a class="brand" href="#">RLCH Addons</a><nav class="tnav" aria-label="Site"><a href="#list">Browse</a><a href="#authors">Authors</a><a href="#build">Build a pack</a><a href="#submit">Submit</a></nav><span id="who"></span></div></div>
+<section id="view" class="band" hidden aria-live="polite"></section>
 <header class="band"><div class="wrap">
   <div class="top">
     <div>
       <h1>Which RL Career Hub addons run in the Addon Manager?</h1>
       <p class="lede">Every community addon for RL Career Hub in one list, checked against <a href="https://github.com/Dizuyte/RLC-Hub-Addon-Manager">RLC Hub Addon Manager</a>: what it does, who made it, which game version it targets, and what it clashes with.</p>
-      <p class="jump"><a href="#build">Build your modpack</a><a href="#list">Full list</a><a href="#clash">Clashes</a></p>
+      <p class="jump"><a href="#build">Build your modpack</a><a href="#list">Full list</a><a href="#clash">Clashes</a><a href="#submit">Submit an addon</a></p>
     </div>
     <div class="meta">Addon Manager v1.2.1 · RL Career Hub 0.2.0-beta.36<br>Repos checked 2 Dec 2026</div>
   </div>
@@ -157,7 +237,7 @@ summary{cursor:pointer;font-size:14px;color:var(--mute)}
       <div class="half in" id="chipsIn"></div>
       <div class="half out" id="chipsOut"></div>
     </div>
-    <div class="key"><span>Click an addon to jump to its row.</span><span>Dashed edge = waiting for STA/Elekid review.</span></div>
+    <div class="key"><span>Click an addon to open its page.</span><span>Dashed edge = waiting for STA/Elekid review.</span></div>
   </div>
 </div></header>
 
@@ -179,6 +259,11 @@ summary{cursor:pointer;font-size:14px;color:var(--mute)}
       <div class="ph"><span><b id="pCount">0</b> <span id="pLab">addons</span></span><span class="stat ok" id="pStat">No clashes</span></div>
       <div class="pb">
         <div id="pWarn"></div>
+        <div id="getBox"><h3>Get the files</h3>
+          <div class="row"><button type="button" class="pbtn go" id="dlZip">Download pack (.zip)</button><button type="button" class="pbtn" id="instDir" hidden>Install into addons folder</button></div>
+          <div class="bar" id="bar" hidden><i id="barI"></i></div>
+          <p class="pm" id="getMsg">One zip with exactly the addon folders you picked, fetched from each author's own GitHub. Outside tools aren't included.</p>
+        </div>
         <div><h3>Install</h3><ol class="steps" id="pSteps"></ol></div>
         <div class="row"><button type="button" class="pbtn" id="cpList">Copy list for Discord</button><button type="button" class="pbtn" id="cpCode">Copy pack code</button><span id="cpMsg" class="pm"></span></div>
         <details id="outD"><summary>Show the text</summary><textarea id="out" readonly aria-label="Modpack list"></textarea></details>
@@ -200,6 +285,7 @@ summary{cursor:pointer;font-size:14px;color:var(--mute)}
     <label for="fc">Career<select id="fc"><option value="">Any</option><option value="m">Manager</option><option value="p">Player</option></select></label>
     <label for="fr">Review<select id="fr"><option value="">Any</option><option value="approved">Approved list</option><option value="pending">Awaiting review</option><option value="community">Not reviewed by STA/Elekid</option></select></label>
     <label for="fd">Developer<select id="fd"><option value="">Any</option></select></label>
+    <label for="fs">Sort<select id="fs"><option value="">List order</option><option value="d">Most downloaded</option><option value="e">Most endorsed</option><option value="n">Name</option></select></label>
     <span class="count" id="count"></span>
   </div>
   <div class="scroll">
@@ -224,6 +310,7 @@ summary{cursor:pointer;font-size:14px;color:var(--mute)}
       <ul>
         <li><b>Auto training</b> (Kikubay), <b>Training coach</b> (Milan) and <b>Staff Rework</b> (Billy) all automate weekly training. Pick one.</li>
         <li><b>My Car Presets</b> (r1nnit) and <b>Team Kit Studio</b> (Kikubay) both send car items through BakkesMod: test them together before a long save.</li>
+        <li><b>Modifier</b> is either the all-in-one .exe or the Modifier addons in the manager, never both on the same copy of the game.</li>
         <li><b>Pro presets</b> is in Milan's pack as a port of Matiyo's RLCareerProPresets. Inside the manager, use the port.</li>
       </ul>
     </div>
@@ -238,18 +325,44 @@ summary{cursor:pointer;font-size:14px;color:var(--mute)}
     </div>
   </div>
 </div></section>
+
+<section class="band" id="submit"><div class="wrap">
+  <h2>Submit an addon</h2>
+  <p class="lede" style="margin:0 0 16px">Made an addon, or found one that's missing? Drop its GitHub link. It shows up here as <b>Unverified</b> until it's been checked, then it gets a <b>Verified</b> badge.</p>
+  <div class="subgrid">
+    <form id="subForm" class="panel" novalidate>
+      <label for="sUrl">GitHub link<input id="sUrl" type="url" inputmode="url" autocomplete="url" placeholder="https://github.com/owner/repo"></label>
+      <label for="sNote">What it does (optional)<textarea id="sNote" rows="3"></textarea></label>
+      <label for="sBy">Your Discord name (optional)<input id="sBy" autocomplete="nickname"></label>
+      <div class="row"><button type="submit" class="pbtn go" id="sGo">Submit link</button></div>
+      <p class="pm" id="sMsg" aria-live="polite">The site reads the repo for you: its description, latest release and any addon.json files.</p>
+    </form>
+    <div>
+      <div class="subhead"><h3 id="subCount">Submitted</h3>
+        <div class="seg" role="group" aria-label="Show submissions"><button type="button" data-sf="all" aria-pressed="true">All</button><button type="button" data-sf="unverified" aria-pressed="false">Unverified</button><button type="button" data-sf="verified" aria-pressed="false">Verified</button></div>
+      </div>
+      <div class="subs" id="subs"><p class="pm">Loading submissions…</p></div>
+    </div>
+  </div>
+  <div id="admin" class="panel" hidden>
+    <b>Admin</b>
+    <label for="aKey" class="sr">Admin key</label><input id="aKey" type="password" autocomplete="current-password" placeholder="Admin key">
+    <button type="button" class="pbtn" id="aSave">Save key</button><button type="button" class="pbtn" id="aOut">Forget key</button>
+    <span class="pm" id="aMsg">Verify, recheck or remove buttons appear on each submission once the key checks out.</span>
+  </div>
+</div></section>
 </main>
 
 <footer class="band"><div class="wrap">
   <p>How this list is checked: each repo is read for an <code>addon.json</code> in the format of the Addon Manager's <a href="https://github.com/Dizuyte/RLC-Hub-Addon-Manager/blob/main/docs/ADDONS.md">addon guide</a>. Versions are the latest release tag; IDs, careers, requirements and conflicts come from each addon.json. Review status is as posted on the RLCH Discord. Kikubay's addons were read from the MyAddons v1.6 release zip.</p>
-  <p>Not checked: where Filiphi's Modifier addon pack (the <code>modifier-*</code> IDs other addons list as conflicts) is published. Milan's v1.7.0 notes say it was tested alongside it; the Modifier repo only documents the standalone launcher.</p>
+  <p>Modifier comes two ways: the all-in-one launcher from <a href="https://github.com/FilstaNet/carrer-mod-modifier/releases">carrer-mod-modifier</a>, and 21 Addon Manager addons from <a href="https://github.com/FilstaNet/modifier-addons/releases">modifier-addons</a> (read from the Modifier-Addons v0.14.0 zip).</p>
   <ul id="src"></ul>
   <p>Fan-made reference, not affiliated with RL Career Hub, STA or Elekid. Each addon belongs to its author.</p>
 </div></footer>
 
 <script>
 {
-const MIL='https://github.com/Dizuyte/RLCH-Addons-Milan', KIK='https://github.com/Kikubay/RLC-MyAddon', R1='https://github.com/r1nnit/', BIL='https://github.com/billyjackson7/youth-academy-staff-rework';
+const FIL='https://github.com/FilstaNet/modifier-addons/releases',MIL='https://github.com/Dizuyte/RLCH-Addons-Milan', KIK='https://github.com/Kikubay/RLC-MyAddon', R1='https://github.com/r1nnit/', BIL='https://github.com/billyjackson7/youth-academy-staff-rework';
 const r1note='r1nnit: works on beta.36, checked 30/11/2026';
 const A=[
 ['Archives','archives','Milan','1.3.2','36','mp','native','approved',MIL,'Liquipedia-style tab: every season, region and event, the RLCS ranking and a page per team.'],
@@ -288,14 +401,35 @@ const A=[
 ['Mod menu','mod-menu','Kikubay','1.1.0','36','mp','native','pending',KIK,'MOD MENU tab to edit money, ratings, contracts and status, with undo and save backups.'],
 ['Team Kit Studio','team-kit-studio','Kikubay','1.0.0','36','m','native','pending',KIK,'Make team kits from real decals and club colours; preview in game through BakkesMod.'],
 ['AutoScale','ui-auto-fit','Kikubay','1.0.1','36','mp','native','pending',KIK,'Scales the hub UI to the game window; 1080p stays at 1x.'],
-['Modifier','ext-modifier','FilstaNet (filip.223w)','0.14','36','mp','standalone','approved','https://github.com/FilstaNet/carrer-mod-modifier/releases','Big overhaul: facilities, hosting, academy, custom tournaments, sponsors, organisation market, music bar.',[],[],'Own launcher (RL Career Hub - Modifier.exe). An Addon Manager pack is referenced by other addons; see footer.'],
+['Modifier','modifier','Filiphi','0.14.0','36','mp','native','approved',FIL,'Tier B and 64-club leagues, tournaments, World editor and player career extras.'],
+['Modifier: Club','modifier-club','Filiphi','0.14.0','36','mp','native','approved',FIL,'Club tab: invitationals, 1v1 / 2v2 / crew showdowns, squad synergy, scouting staff.',['modifier-club-engine']],
+['Modifier: Late game','modifier-late','Filiphi','0.14.0','36','m','native','approved',FIL,'Facility tree, your own cup series, hosting bids, Hall of Fame and your manager record.',['modifier-club']],
+['Modifier: Scrims','modifier-scrims','Filiphi','0.14.0','36','m','native','approved',FIL,'Friendly series against clubs of your region, from a tile on Home.',['modifier-club', 'modifier-scrims-engine']],
+['Modifier: Academy','modifier-academy','Filiphi','0.14.0','36','m','native','approved',FIL,'Send players to the Academy for a training block once your results earn it.'],
+['Modifier: Sponsor contracts','modifier-deals','Filiphi','0.14.0','36','m','native','approved',FIL,'Pre-season sponsor proposals with bonus and must-keep clauses, signed from the Board card.'],
+['Modifier: Organisation Market','modifier-market','Filiphi','0.14.0','36','mp','native','approved',FIL,'Organisations leave, move and buy in each season change in 64-club careers.',['modifier']],
+['Modifier: Betting','modifier-betting','Filiphi','0.14.0','36','mp','native','approved',FIL,'More markets, combined bets, bet history and integrity checks.'],
+['Modifier: Y feed','modifier-social','Filiphi','0.14.0','36','mp','native','approved',FIL,'Bigger Y feed: player personalities, reply threads, reposts, rumours, creator offers.'],
+['Modifier: Player talks','modifier-player-talk','Filiphi','0.14.0','36','p','native','approved',FIL,'Talk with your coach, teammates and other players; relationships and messages.'],
+['Modifier: Agency tab','modifier-agency','Filiphi','0.14.0','36','p','native','approved',FIL,'Redrawn Agency tab: agents, coaches, your contract and sponsor offers.'],
+['Modifier: Matches','modifier-matches','Filiphi','0.14.0','36','mp','native','approved',FIL,'Redesigned Matches window, plus the Career story tab in player careers.'],
+['Modifier: Season tab','modifier-season','Filiphi','0.14.0','36','mp','native','approved',FIL,'Season plate, prize pools, tiered final standings and season history.'],
+['Modifier: Season Almanac','modifier-almanac','Filiphi','0.14.0','36','mp','native','approved',FIL,'World history from Season history: champions, awards, top scorers, transfers, records.'],
+['Modifier: Office','modifier-office','Filiphi','0.14.0','36','mp','native','approved',FIL,'Clickable board window, media and betting tiles, window countdown and inbox tabs.'],
+['Modifier: Fast sim','modifier-fastsim','Filiphi','0.14.0','36','mp','native','approved',FIL,'A switch so “Sim match” plays the whole series at once.'],
+['Modifier: Tournaments','modifier-tournaments','Filiphi','0.14.0','36','mp','native','approved',FIL,'Make your own events in the World editor; they run in new careers made with that world.'],
+['Modifier: Ceremonies','modifier-ceremonies','Filiphi','0.14.0','36','mp','native','approved',FIL,'Awards Night, Season recap, Live standings, Bracket path and Trophy cabinet.'],
+['Modifier: Champion pictures','modifier-champions','Filiphi','0.14.0','36','mp','native','approved',FIL,'Champion posters for tournaments the game has none for.'],
+['Modifier: Music bar','modifier-music','Filiphi','0.14.0','36','mp','native','approved',FIL,'Music bar with your own playlists and a Spotify tab. Ships no music.'],
+['Modifier: Settings','modifier-overview','Filiphi','0.14.0','36','mp','native','approved',FIL,'A Modifier window listing what each Modifier addon is doing, with its switches.'],
+['Modifier (all-in-one .exe)','ext-modifier','Filiphi','0.14','36','mp','standalone','approved','https://github.com/FilstaNet/carrer-mod-modifier/releases','Every Modifier feature in one launcher: leagues, facilities, hosting, academy, tournaments, sponsors, music bar.',[],[],'Also split into 21 Addon Manager addons (the Modifier rows above). Use one or the other: Filiphi says not to start the .exe on the Addon Manager\'s copy.'],
 ['RL Career Pro Presets','ext-propresets','Matiyo (Managone)','1.0','','mp','ported','approved','https://github.com/Managone/RLCareerProPresets','Every bot uses one of its pro\'s real presets, from ~78,000 pro replays.',[],[],'Its installer patches the normal game. Inside the manager, use “Pro presets” in Milan\'s pack.'],
 ['RL Career+','ext-careerplus','Jinxy','1.2.1','35/36','mp','standalone','approved','https://github.com/jinxy6/RL-Career-Plus','Pro Life hub, chemistry, staff rework, cross-region transfers, crowd audio, Italian.',[],[],'Own launcher that finds the normal install. Its title pick is ported into Milan\'s pack.'],
 ['RLCareer Overhaul','ext-overhaul','Ettyg99','0.10.57','35/36','m','standalone','pending','https://github.com/ettygdev/RLCareer-Overhaul','Bot behaviour, broadcast HUD, garage and cosmetics, coaching, equipment, timeouts.',[],[],'Own launcher beside RL Career Hub.exe. Player Career untested by its author.'],
 ['RL Career Casters','ext-casters','adpulsipher','2.6.1','','mp','separate','approved','https://github.com/adpulsipher/rl-casters-engine','Live broadcast-style commentary from Rocket League\'s Stats API, with voice packs.',[],[],'Commentary works in any match. Season context reads the normal game\'s saves, not the manager\'s copy.'],
 ['RL Bots Online','ext-bots','zekromrl123-art','2 Dec build','','','separate','approved','https://github.com/zekromrl123-art/rl-bots-online','Online series with friends and bots over RLBot: servers, ranked, tournaments, challenges.',[],[],'Standalone app with its own matches. Beta, Europe only for now.']
 ].map(a=>({n:a[0],id:a[1],dev:a[2],v:a[3],g:a[4],c:a[5],k:a[6],s:a[7],url:a[8],d:a[9],req:a[10]||[],con:a[11]||[],note:a[12]||''}));
-const LIB={'rlc-events':'RLCS events (shared library)','rlc-staff':'RLC Enhancer staff (shared library)','modifier-betting':'Modifier: Betting','modifier-club':'Modifier: Club','modifier-late':'Modifier: Late game','modifier-academy':'Modifier: Academy','modifier-club-engine':'Modifier: Club engine'};
+const LIB={'rlc-events':'RLCS events (shared library)','rlc-staff':'RLC Enhancer staff (shared library)','modifier-club-engine':'Modifier: Club engine (shared)','modifier-scrims-engine':'Modifier: Scrims engine (shared)','modifier-betting':'Modifier: Betting','modifier-club':'Modifier: Club','modifier-late':'Modifier: Late game','modifier-academy':'Modifier: Academy',};
 const byId={};A.forEach((a,i)=>{a.i=i;if(a.id)byId[a.id]=a});
 const nm=id=>byId[id]?byId[id].n:(LIB[id]||id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -325,44 +459,49 @@ const bs={c:'m',p:[]};
 try{Object.assign(bs,JSON.parse(localStorage.getItem('rlch-pack')||'{}'))}catch(e){}
 if(!Array.isArray(bs.p))bs.p=[];bs.p=bs.p.filter(id=>byId[id]);if(bs.c!=='p')bs.c='m';
 const has=id=>bs.p.includes(id);
+// stats + login state (filled from /api/stats and /api/me on the live site)
+const ST={s:{},user:null,endorsed:new Set(),login:false,admin:false,live:false};
+const so=id=>ST.s[id]||(ST.s[id]={d:0,e:0});
+const fmt=n=>Number(n||0).toLocaleString();
+const pl=(n,w)=>fmt(n)+' '+w+(n===1?'':'s');
+const slug=d=>d.toLowerCase().replace(/\s*\(.*\)/,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+const AUTH={Milan:'Dizuyte',r1nnit:'r1nnit',Axou:'JustAxou',Yami:'Peacestan',Billy:'billyjackson7',Kikubay:'Kikubay',Filiphi:'FilstaNet','Matiyo (Managone)':'Managone',Jinxy:'jinxy6',Ettyg99:'ettygdev',adpulsipher:'adpulsipher','zekromrl123-art':'zekromrl123-art'};
+const repoOf=a=>{const m=/github\.com\/([^/]+\/[^/#?]+)/.exec(a.url);return m?m[1]:''};
+const statLine=a=>`${fmt(so(a.id).d)} download${so(a.id).d===1?'':'s'}, ${fmt(so(a.id).e)} endorsement${so(a.id).e===1?'':'s'}`;
 // filters
 const devs=[...new Set(A.map(a=>a.dev))];
 $('fd').innerHTML+=devs.map(d=>`<option>${esc(d)}</option>`).join('');
-const st={k:'all',q:'',c:'',r:'',d:''};
+const st={k:'all',q:'',c:'',r:'',d:'',s:''};
 try{Object.assign(st,JSON.parse(localStorage.getItem('rlch-filters')||'{}'))}catch(e){}
 const dep=a=>{const r=a.req.map(x=>'Needs '+esc(nm(x)));const c=clashOf(a.id).map(x=>'<span class="x">Not with '+esc(nm(x))+'</span>');return [...r,...c].join('<br>')||'—'};
 function draw(){
   const q=st.q.trim().toLowerCase();
   const L=A.filter(a=>(st.k==='all'||(st.k==='in')===inside(a))&&(!st.c||a.c.includes(st.c))&&(!st.r||a.s===st.r)&&(!st.d||a.dev===st.d)&&(!q||(a.n+' '+a.dev+' '+a.d+' '+a.id).toLowerCase().includes(q)));
-  $('rows').innerHTML=L.length?L.map(a=>`<tr id="r${a.i}"><td class="first"><div class="nm"><a href="${esc(a.url)}">${esc(a.n)}</a></div><div class="ds">${esc(a.d)}</div>${a.note?`<div class="note">${esc(a.note)}</div>`:''}<button type="button" class="add" id="ad-${esc(a.id)}" data-id="${esc(a.id)}" aria-pressed="${has(a.id)}">${has(a.id)?'In your pack':'Add to pack'}</button></td><td>${esc(a.dev)}</td><td class="nw">${esc(a.v)}</td><td class="nw">${a.g?'beta.'+esc(a.g):'—'}</td><td>${CR(a.c)}</td><td><span class="pill p-${a.k}">${K[a.k]}</span></td><td><span class="rv ${a.s}">${RV[a.s]}</span></td><td class="dep">${dep(a)}</td></tr>`).join(''):`<tr><td colspan="8" class="empty">No addon matches these filters.</td></tr>`;
+  if(st.s==='d')L.sort((x,y)=>so(y.id).d-so(x.id).d);else if(st.s==='e')L.sort((x,y)=>so(y.id).e-so(x.id).e);else if(st.s==='n')L.sort((x,y)=>x.n.localeCompare(y.n));
+  $('rows').innerHTML=L.length?L.map(a=>`<tr id="r${a.i}"><td class="first"><div class="nm"><a href="#mod-${esc(a.id)}">${esc(a.n)}</a></div><div class="ds">${esc(a.d)}</div><div class="sl" data-sl="${esc(a.id)}">${statLine(a)}</div>${a.note?`<div class="note">${esc(a.note)}</div>`:''}<button type="button" class="add" id="ad-${esc(a.id)}" data-id="${esc(a.id)}" aria-pressed="${has(a.id)}">${has(a.id)?'In your pack':'Add to pack'}</button></td><td><a href="#author-${esc(slug(a.dev))}">${esc(a.dev)}</a></td><td class="nw">${esc(a.v)}</td><td class="nw">${a.g?'beta.'+esc(a.g):'—'}</td><td>${CR(a.c)}</td><td><span class="pill p-${a.k}">${K[a.k]}</span></td><td><span class="rv ${a.s}">${RV[a.s]}</span></td><td class="dep">${dep(a)}</td></tr>`).join(''):`<tr><td colspan="8" class="empty">No addon matches these filters.</td></tr>`;
   $('count').textContent=L.length+' of '+A.length+' shown';
   document.querySelectorAll('#list .seg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===st.k));
-  $('q').value=st.q;$('fc').value=st.c;$('fr').value=st.r;$('fd').value=st.d;
+  $('q').value=st.q;$('fc').value=st.c;$('fr').value=st.r;$('fd').value=st.d;$('fs').value=st.s;
   try{localStorage.setItem('rlch-filters',JSON.stringify(st))}catch(e){}
 }
 document.querySelectorAll('#list .seg button').forEach(b=>b.addEventListener('click',()=>{st.k=b.dataset.k;draw()}));
 $('q').addEventListener('input',e=>{st.q=e.target.value;draw()});
-[['fc','c'],['fr','r'],['fd','d']].forEach(([id,k])=>$(id).addEventListener('change',e=>{st[k]=e.target.value;draw()}));
-document.querySelectorAll('.chip').forEach(b=>b.addEventListener('click',()=>{
-  Object.assign(st,{k:'all',q:'',c:'',r:'',d:''});draw();
-  const tr=$('r'+b.dataset.i);if(!tr)return;
-  tr.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'center'});
-  tr.classList.add('hit');setTimeout(()=>tr.classList.remove('hit'),1800);
-}));
+[['fc','c'],['fr','r'],['fd','d'],['fs','s']].forEach(([id,k])=>$(id).addEventListener('change',e=>{st[k]=e.target.value;draw()}));
+document.querySelectorAll('.chip').forEach(b=>b.addEventListener('click',()=>{location.hash='mod-'+A[+b.dataset.i].id}));
 draw();
 
 // builder
-const HID=['rlc-events','rlc-staff'];
+const HID=['rlc-events','rlc-staff','modifier-club-engine','modifier-scrims-engine'];
 const EXTRA={'ext-modifier':{how:'Download “RL Career Hub - Modifier.exe” from its releases and start the game through it.',launch:1},'ext-propresets':{how:'Unzip RLCareerProPresets-v1.0.zip and run install.cmd. Run it again after every RL Career Hub update.'},'ext-careerplus':{how:'Run “RL Career Hub - Career+.exe”. It finds your normal install.',launch:1},'ext-overhaul':{how:'Put RLCareer-Overhaul.exe beside RL Career Hub.exe and start the Hub through it.',launch:1,tool:'BakkesMod and RLBot'},'ext-casters':{how:'Run RL Career Casters Setup from the latest release. It can download public voice packs for you.'},'ext-bots':{how:'Put RLBotsOnline.exe in a folder of its own and run it.',tool:'RLBot v5'}};
 const TOOL={'bot-cam':'BakkesMod','car-presets':'BakkesMod','team-kit-studio':'BakkesMod'};
-const SRCN={Milan:'RLCH-Addons-Milan v1.7.0',Kikubay:'Kikubay MyAddons v1.6',Billy:'Youth Academy & Staff Rework v2.1'};
+const SRCN={Filiphi:'Modifier-Addons v0.14.0',Milan:'RLCH-Addons-Milan v1.7.0',Kikubay:'Kikubay MyAddons v1.6',Billy:'Youth Academy & Staff Rework v2.1'};
 const PRE={'Milan full pack':{c:'m',p:A.filter(a=>a.dev==='Milan').map(a=>a.id)},'Player career':{c:'p',p:['play-as-pro','car-presets','menu-colors','sim-rest','records-book','first-touch-awards','title-pick','archives','multi-world-champion','duel-titles']},'Quality of life':{p:['inbox-zero','board-watch','ui-auto-fit','keep-game-open','menu-colors','sim-rest']},'Clear':{p:[]}};
 const dl=a=>a.url.includes('/releases')?a.url:a.url+'/releases';
 const lst=l=>{const n=l.map(a=>'<b>'+esc(a.n)+'</b>');return n.length<2?n.join(''):n.slice(0,-1).join(', ')+' and '+n[n.length-1]};
 const deps=id=>{const out=new Set();const go=x=>{const a=byId[x];if(a)a.req.forEach(r=>{if(!out.has(r)){out.add(r);go(r)}})};go(id);return out};
 function resolve(){const full=new Set(bs.p),by={};bs.p.forEach(id=>deps(id).forEach(d=>{if(!has(d)){full.add(d);(by[d]=by[d]||[]).push(byId[id].n)}}));return {full,by}}
 // pack code: bit 0 = career (1 = player), bit i+1 = ORDER[i]; base62. ORDER is append-only so old codes keep working.
-const ORDER=['archives','better-betting','bot-cam','club-business','club-offers','duel-titles','ewc','facility-rent','media-warning','monthly-expenses','multi-world-champion','my-career','pro-presets','rlcs-1v1-2v2','scout-levels','start-budget','title-pick','training-coach','world-editor-autosub','car-presets','play-as-pro','menu-colors','sim-rest','first-touch-awards','records-book','staff-rework','youth-academy','auto-training','board-watch','ui-controller-nav','inbox-zero','keep-game-open','map-selector','mod-menu','team-kit-studio','ui-auto-fit','ext-modifier','ext-propresets','ext-careerplus','ext-overhaul','ext-casters','ext-bots'];
+const ORDER=['archives','better-betting','bot-cam','club-business','club-offers','duel-titles','ewc','facility-rent','media-warning','monthly-expenses','multi-world-champion','my-career','pro-presets','rlcs-1v1-2v2','scout-levels','start-budget','title-pick','training-coach','world-editor-autosub','car-presets','play-as-pro','menu-colors','sim-rest','first-touch-awards','records-book','staff-rework','youth-academy','auto-training','board-watch','ui-controller-nav','inbox-zero','keep-game-open','map-selector','mod-menu','team-kit-studio','ui-auto-fit','ext-modifier','ext-propresets','ext-careerplus','ext-overhaul','ext-casters','ext-bots','modifier','modifier-club','modifier-late','modifier-scrims','modifier-academy','modifier-deals','modifier-market','modifier-betting','modifier-social','modifier-player-talk','modifier-agency','modifier-matches','modifier-season','modifier-almanac','modifier-office','modifier-fastsim','modifier-tournaments','modifier-ceremonies','modifier-champions','modifier-music','modifier-overview'];
 const B62='0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz';
 const code=()=>{let n=bs.c==='p'?1n:0n;bs.p.forEach(id=>{const i=ORDER.indexOf(id);if(i>=0)n|=1n<<BigInt(i+1)});let s='';do{s=B62[Number(n%62n)]+s;n/=62n}while(n>0n);return 'RLCH1-'+s};
 const decode=txt=>{const t=txt.trim();const o=/^rlch:([mp]):(.*)$/i.exec(t);if(o)return {c:o[1].toLowerCase(),ids:o[2].split(',').map(s=>s.trim()).filter(Boolean)};
@@ -394,6 +533,7 @@ function rb(){
   const T=['auto-training','training-coach','staff-rework'].filter(id=>full.has(id)).map(id=>byId[id]);
   if(T.length>1)W.push(['warn',`${lst(T)} ${T.length>2?'all':'both'} automate weekly training. Not a declared clash, but you probably want one.`]);
   if(full.has('pro-presets')&&full.has('ext-propresets'))W.push(['warn','<b>Pro presets</b> in Milan\'s pack is the same mod as <b>RL Career Pro Presets</b>. The standalone patches the normal game only; inside the Addon Manager the port is all you need.']);
+  if(full.has('ext-modifier')&&nat.some(a=>a.dev==='Filiphi'))W.push(['warn','You picked the <b>Modifier .exe</b> and Modifier addons. Use one or the other: Filiphi says not to start the .exe on the Addon Manager\'s copy of the game.']);
   const L=ext.filter(a=>EXTRA[a.id].launch);
   if(L.length&&nat.length)W.push(['warn',`${lst(L)} ${L.length>1?'start':'starts'} the normal game through ${L.length>1?'their':'its'} own launcher, so your Addon Manager addons won't load there. Play them in separate saves.`]);
   if(L.length>1)W.push(['warn',`${lst(L)} each start the game their own way, one at a time.${full.has('ext-careerplus')?' RL Career+ says it isn\'t tested with other launcher add-ons.':''}`]);
@@ -414,7 +554,7 @@ function rb(){
   if(nat.length){
     S2.push('Install <a href="https://github.com/Dizuyte/RLC-Hub-Addon-Manager/releases">RLC Hub Addon Manager v1.2.1</a>: extract the zip, close RL Career Hub, run <i>Install RLC Hub Addon Manager.bat</i>, then always start with its shortcut.');
     const src={};nat.forEach(a=>{const u=dl(a);(src[u]=src[u]||{n:SRCN[a.dev],l:[]}).l.push(a.n)});
-    S2.push('Download:<ul>'+Object.entries(src).map(([u,s])=>`<li>${s.n?`<a href="${esc(u)}">${esc(s.n)}</a>: ${esc(s.l.join(', '))}`:`<a href="${esc(u)}">${esc(s.l.join(', '))}</a>`}${u===MIL+'/releases'&&libs.length?` <span class="sub">Also keep the shared ${libs.map(x=>'<code>'+esc(x)+'</code>').join(' and ')} folder${libs.length>1?'s':''}.</span>`:''}</li>`).join('')+'</ul>');
+    S2.push('Click <b>Download pack</b> below, or download them yourself:<ul>'+Object.entries(src).map(([u,s])=>`<li>${s.n?`<a href="${esc(u)}">${esc(s.n)}</a>: ${esc(s.l.join(', '))}`:`<a href="${esc(u)}">${esc(s.l.join(', '))}</a>`}${(lb=>lb.length?` <span class="sub">Also keep the shared ${lb.map(x=>'<code>'+esc(x)+'</code>').join(' and ')} folder${lb.length>1?'s':''}.</span>`:'')(libs.filter(x=>(/^modifier/.test(x)?FIL:MIL+'/releases')===u))}</li>`).join('')+'</ul>');
     S2.push('Unzip the addon folders into <code>Documents\\RLC Hub Addon Manager\\addons</code> and restart the Addon Manager.');
     S2.push(`Start a new ${car} career and turn these On above Start: ${esc(pick.map(a=>a.n).join(', '))}.${auto.length?` <span class="sub">${auto.map(a=>esc(a.n)+' turns on too ('+esc(by[a.id].join(', '))+' needs it)').join('; ')}.</span>`:''}`);
   }
@@ -439,11 +579,256 @@ $('presets').addEventListener('click',e=>{const b=e.target.closest('[data-pre]')
 $('cpList').addEventListener('click',()=>{rb();copy($('out').value,'List')});
 $('cpCode').addEventListener('click',()=>copy(bs.p.length?code():'','Pack code'));
 $('ldCode').addEventListener('click',()=>{const r=decode($('code').value);if(!r){$('cpMsg').textContent='That isn\'t a pack code. It looks like RLCH1-3fK9a.';return}const ok=r.ids.filter(id=>byId[id]);bs.c=r.c;bs.p=[...new Set(ok)];upd();$('cpMsg').textContent=`Loaded ${ok.length} addon${ok.length===1?'':'s'}`+(r.ids.length>ok.length?`, skipped ${r.ids.length-ok.length} unknown`:'')+'.'});
+// one-click pack: /api/zip/<source> on the site's Worker streams each author's latest zip from GitHub
+const SRCID={'car-presets':'r1-car','play-as-pro':'r1-pro','menu-colors':'r1-colors','sim-rest':'r1-sim','first-touch-awards':'awards','records-book':'records','staff-rework':'billy-staff','youth-academy':'billy-youth'};
+const srcOf=id=>/^modifier(-|$)/.test(id)?'modifier':HID.includes(id)||(byId[id]&&byId[id].dev==='Milan')?'milan':SRCID[id]||(byId[id]&&byId[id].dev==='Kikubay'?'kikubay':null);
+const SRCL={modifier:'Modifier addons',milan:'RLCH-Addons-Milan','r1-car':'My Car Presets','r1-pro':'Play as a Pro','r1-colors':'Menu Colors','r1-sim':'Sim the Rest',awards:'First Touch Awards',records:'Records Book',kikubay:'Kikubay MyAddons','billy-staff':'Staff Rework','billy-youth':'Youth Academy'};
+const ZB=new Set(['milan','r1-car','r1-pro','r1-colors','r1-sim','awards','records']); // GitHub source zips: the top folder is the repo, not an addon
+let JZ=null;
+const jszip=()=>JZ||(JZ=new Promise((ok,no)=>{if(window.JSZip)return ok(window.JSZip);const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js';s.onload=()=>ok(window.JSZip);s.onerror=()=>{JZ=null;no(new Error('the zip library did not load.'))};document.head.appendChild(s)}));
+const PACKUI={m:'getMsg',b:'bar',bi:'barI',btn:['dlZip','instDir']};let UI=PACKUI;
+const gmsg=t=>{$(UI.m).textContent=t};
+const bar=f=>{$(UI.b).hidden=f==null;$(UI.bi).style.width=Math.round((f||0)*100)+'%'};
+const MB=n=>(n/1048576).toFixed(1)+' MB';
+async function getZip(key,step,steps){
+  const r=await fetch('/api/zip/'+key,{cache:'no-store'});
+  if(!r.ok){let m='';try{m=(await r.json()).error}catch(e){}throw new Error(SRCL[key]+': '+(m||'the download answered '+r.status)+'.')}
+  const total=+r.headers.get('content-length')||0,rd=r.body.getReader(),parts=[];let got=0;
+  for(;;){const {done,value}=await rd.read();if(done)break;parts.push(value);got+=value.length;
+    gmsg(`Downloading ${SRCL[key]} (${step+1} of ${steps}): ${MB(got)}${total?' of '+MB(total):''}`);bar((step+(total?got/total:.5))/steps)}
+  const buf=new Uint8Array(got);let o=0;for(const p of parts){buf.set(p,o);o+=p.length}return buf;
+}
+async function collect(JSZip,buf,want,zb){
+  const z=await JSZip.loadAsync(buf),ents=[],out=[];
+  z.forEach((p,e)=>{if(!e.dir)ents.push({p:p.replace(/\\/g,'/'),e})});
+  for(const m of ents.filter(x=>/(^|\/)addon\.json$/i.test(x.p))){
+    let j;try{j=JSON.parse((await m.e.async('string')).replace(/^﻿/,''))}catch(e){continue}
+    if(!j||!want.has(j.id))continue;
+    const pre=m.p.slice(0,-'addon.json'.length),segs=pre.split('/').filter(Boolean);
+    out.push({id:j.id,folder:!segs.length||(zb&&segs.length===1)?j.id:segs[segs.length-1],files:ents.filter(x=>x.p.startsWith(pre)).map(x=>({path:x.p.slice(pre.length),e:x.e}))});
+  }
+  return out;
+}
+async function build(mode,only,ui){
+  UI=ui||PACKUI;
+  const {full}=only?{full:new Set(only.flatMap(id=>[id,...deps(id)]))}:resolve(),want=new Set([...full].filter(id=>byId[id]?inside(byId[id]):HID.includes(id)));
+  if(!want.size){gmsg('Pick at least one Addon Manager addon first.');return}
+  let dir=null;
+  if(mode==='dir'){
+    try{dir=await window.showDirectoryPicker({id:'rlch-addons',mode:'readwrite',startIn:'documents'})}catch(e){if(e.name!=='AbortError')gmsg('Could not open that folder: '+e.message);return}
+    if(dir.name!=='addons'){try{dir=await dir.getDirectoryHandle('addons')}catch(e){}}
+  }
+  UI.btn.forEach(b=>{if($(b))$(b).disabled=true});bar(0);
+  try{
+    const JSZip=await jszip(),keys=[...new Set([...want].map(srcOf).filter(Boolean))],found=new Map();
+    for(let k=0;k<keys.length;k++){
+      const buf=await getZip(keys[k],k,keys.length);gmsg(`Unpacking ${SRCL[keys[k]]}…`);
+      for(const a of await collect(JSZip,buf,want,ZB.has(keys[k])))if(!found.has(a.id))found.set(a.id,a);
+    }
+    const list=[...found.values()],miss=[...want].filter(id=>!found.has(id));
+    if(!list.length)throw new Error('none of the picked addons were found in the downloads.');
+    let done;
+    if(mode==='zip'){
+      const out=new JSZip();for(const a of list)for(const f of a.files)out.file(a.folder+'/'+f.path,await f.e.async('uint8array'));
+      const blob=await out.generateAsync({type:'blob',compression:'DEFLATE'},m=>{gmsg(`Zipping… ${Math.round(m.percent)}%`);bar(m.percent/100)});
+      const u=URL.createObjectURL(blob),l=document.createElement('a');l.href=u;l.download=only?`${only[0]}-${(byId[only[0]]||{}).v||''}.zip`:`rlch-pack-${code().slice(6)}.zip`;document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),60000);
+      done=`Downloaded ${list.length===1?'1 addon folder':list.length+' addon folders'}. Open the zip, select all the folders and drag them into Documents\\RLC Hub Addon Manager\\addons, then restart the Addon Manager.`;
+    }else{
+      let n=0;
+      for(const a of list){const d=await dir.getDirectoryHandle(a.folder,{create:true});
+        for(const f of a.files){const parts=f.path.split('/');let cur=d;for(const p of parts.slice(0,-1))cur=await cur.getDirectoryHandle(p,{create:true});
+          const w=await (await cur.getFileHandle(parts[parts.length-1],{create:true})).createWritable();await w.write(await f.e.async('uint8array'));await w.close()}
+        n++;gmsg(`Writing ${n} of ${list.length} addons…`);bar(n/list.length)}
+      done=`Installed ${list.length===1?'1 addon folder':list.length+' addon folders'} into “${dir.name}”. Restart the Addon Manager and turn them on in a new career.`;
+    }
+    gmsg(done+(miss.length?` Not found: ${miss.map(nm).join(', ')}. Get ${miss.length>1?'them':'it'} from GitHub.`:''));bar(1);
+    countDownloads(list.map(a=>a.id).filter(id=>byId[id]));
+  }catch(e){gmsg('Stopped: '+e.message+' The GitHub links still work.');bar(null)}
+  finally{UI.btn.forEach(b=>{if($(b))$(b).disabled=false})}
+}
+if('showDirectoryPicker' in window)$('instDir').hidden=false;
+$('dlZip').addEventListener('click',()=>build('zip'));
+$('instDir').addEventListener('click',()=>build('dir'));
+function countDownloads(ids){if(!ids.length)return;ids.forEach(id=>so(id).d++);paintCounts();fetch('/api/stats/download',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({ids})}).catch(()=>{})}
 if(!bs.p.length)bs.p=['archives','rlcs-1v1-2v2','ewc','title-pick','first-touch-awards','records-book','training-coach','auto-training'];
 rp();rb();draw();
 
+// submissions: /api/submissions on the site's Worker; unverified until the admin verifies
+const sub={items:[],f:'all',key:'',admin:false};
+try{sub.key=localStorage.getItem('rlch-admin')||''}catch(e){}
+const day=s=>{try{return new Date(s).toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'})}catch(e){return ''}};
+const ghref=s=>'https://github.com/'+encodeURIComponent(s.owner)+'/'+encodeURIComponent(s.repo);
+function rs(){
+  const L=sub.items.filter(s=>sub.f==='all'||s.status===sub.f),nv=sub.items.filter(s=>s.status==='verified').length;
+  $('subCount').textContent=sub.items.length?`${sub.items.length} submitted, ${nv} verified`:'Submitted';
+  document.querySelectorAll('[data-sf]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.sf===sub.f));
+  $('subs').innerHTML=L.length?L.map(s=>{const v=s.status==='verified',ad=(s.addons||[]).filter(a=>!a.hidden);
+    const what=ad.length?`<p class="pm">Addon Manager addon${ad.length>1?'s':''}: ${ad.map(a=>esc(a.name)+(a.version?' '+esc(a.version):'')).join(', ')}</p>`:(s.scanned?`<p class="pm">No addon.json in the repo${(s.zips||[]).length?`; release zip: ${esc(s.zips.join(', '))}`:' (may be a standalone tool)'}.</p>`:'<p class="pm">Repo not read yet.</p>');
+    return `<article class="scard${v?' v':''}"><div class="sh"><a href="${esc(ghref(s))}">${esc(s.owner+'/'+s.repo)}</a><span class="pill ${v?'p-native':'p-unver'}">${v?'Verified':'Unverified'}</span></div>${s.desc?`<p class="ds">${esc(s.desc)}</p>`:''}${what}${s.note?`<q>${esc(s.note)}</q>`:''}<p class="pm">${s.release?'Release '+esc(s.release)+', ':''}submitted ${esc(day(s.at))}${s.by?' by '+esc(s.by):''}${v&&s.verifiedAt?', verified '+esc(day(s.verifiedAt)):''}</p>${sub.admin?`<div class="adm"><button type="button" class="pbtn" data-act="${v?'unverified':'verified'}" data-id="${esc(s.id)}">${v?'Mark unverified':'Verify'}</button><button type="button" class="pbtn" data-act="recheck" data-id="${esc(s.id)}">Recheck repo</button><button type="button" class="pbtn" data-act="remove" data-id="${esc(s.id)}">Remove</button></div>`:''}</article>`}).join(''):`<p class="pm">${sub.items.length?'Nothing here with this filter.':'No submissions yet. Be the first.'}</p>`;
+}
+async function loadSubs(){
+  try{const r=await fetch('/api/submissions',{cache:'no-store'}),j=await r.json();if(!r.ok)throw new Error(j.error||r.status);sub.items=j.items||[];rs()}
+  catch(e){$('subs').innerHTML=`<p class="pm">Submissions can't load here (${esc(e.message||'offline')}). They work on rlch-manager.online.</p>`}
+}
+$('subForm').addEventListener('submit',async e=>{
+  e.preventDefault();const url=$('sUrl').value.trim();
+  if(!/github\.com\/[^/\s]+\/[^/\s]+/i.test(url)){$('sMsg').textContent='Paste a GitHub repository link, like https://github.com/owner/repo';$('sUrl').focus();return}
+  $('sGo').disabled=true;$('sMsg').textContent='Reading the repo on GitHub…';
+  try{const r=await fetch('/api/submissions',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({url,note:$('sNote').value.trim(),by:$('sBy').value.trim()})}),j=await r.json();
+    if(!r.ok)throw new Error(j.error||'error '+r.status);
+    if(!sub.items.some(s=>s.id===j.item.id))sub.items.unshift(j.item);
+    sub.f='all';rs();$('subForm').reset();
+    $('sMsg').textContent=j.existing?`${j.item.owner}/${j.item.repo} was already submitted. It's ${j.item.status}.`:`Thanks! ${j.item.owner}/${j.item.repo} is listed as Unverified until it's been checked.`;
+  }catch(err){$('sMsg').textContent='Not submitted: '+err.message}
+  finally{$('sGo').disabled=false}
+});
+document.querySelectorAll('[data-sf]').forEach(b=>b.addEventListener('click',()=>{sub.f=b.dataset.sf;rs()}));
+const armed=new Set();
+$('subs').addEventListener('click',async e=>{
+  const b=e.target.closest('[data-act]');if(!b)return;const act=b.dataset.act,id=b.dataset.id;
+  if(act==='remove'&&!armed.has(id)){armed.add(id);b.textContent='Click again to remove';setTimeout(()=>{armed.delete(id);rs()},4000);return}
+  b.disabled=true;
+  try{const body=act==='remove'?{id,remove:true}:act==='recheck'?{id,recheck:true}:{id,status:act};
+    const r=await fetch('/api/submissions/status',{method:'POST',headers:{'content-type':'application/json',authorization:'Bearer '+sub.key},body:JSON.stringify(body)}),j=await r.json();
+    if(!r.ok)throw new Error(j.error||r.status);
+    if(j.removed)sub.items=sub.items.filter(s=>s.id!==j.removed);else sub.items=sub.items.map(s=>s.id===j.item.id?j.item:s);
+    armed.delete(id);$('aMsg').textContent='Saved.';rs();
+  }catch(err){$('aMsg').textContent='Not saved: '+err.message;b.disabled=false}
+});
+async function checkAdmin(){
+  if(!sub.key){sub.admin=ST.admin;rs();return}
+  try{const r=await fetch('/api/submissions/admin-check',{headers:{authorization:'Bearer '+sub.key},cache:'no-store'}),j=await r.json();
+    sub.admin=!!j.ok||ST.admin;$('aMsg').textContent=j.ok?'Key accepted. Admin buttons are on each submission.':j.keySet?'That key is wrong.':'Set the ADMIN_KEY secret on the Worker first.'}
+  catch(e){sub.admin=false;$('aMsg').textContent='Could not check the key here.'}
+  rs();
+}
+function adminView(){const on=location.hash==='#admin';$('admin').hidden=!on;if(on){$('aKey').value=sub.key;checkAdmin();$('submit').scrollIntoView()}}
+$('aSave').addEventListener('click',()=>{sub.key=$('aKey').value.trim();try{localStorage.setItem('rlch-admin',sub.key)}catch(e){}checkAdmin()});
+$('aOut').addEventListener('click',()=>{sub.key='';$('aKey').value='';try{localStorage.removeItem('rlch-admin')}catch(e){}sub.admin=false;$('aMsg').textContent='Key forgotten on this browser.';rs()});
+
+// ---------- pages: #mod-<id>, #author-<slug>, #authors ----------
+const libLoad={};
+const lib=(name,url)=>libLoad[name]||(libLoad[name]=new Promise((ok,no)=>{if(window[name])return ok(window[name]);const s=document.createElement('script');s.src=url;s.onload=()=>ok(window[name]);s.onerror=()=>{delete libLoad[name];no(new Error(name+' did not load'))};document.head.appendChild(s)}));
+const mdLibs=()=>Promise.all([lib('marked','https://cdnjs.cloudflare.com/ajax/libs/marked/4.3.0/marked.min.js'),lib('DOMPurify','https://cdnjs.cloudflare.com/ajax/libs/dompurify/3.0.6/purify.min.js')]);
+async function renderMd(text,repo,dir){
+  await mdLibs();
+  const t=document.createElement('template');t.innerHTML=DOMPurify.sanitize(marked.parse(text));
+  const raw=`https://raw.githubusercontent.com/${repo}/HEAD/${dir}`,blob=`https://github.com/${repo}/blob/HEAD/${dir}`;
+  t.content.querySelectorAll('img[src]').forEach(i=>{const s=i.getAttribute('src');if(!/^(https?:|data:)/i.test(s))i.setAttribute('src',raw+s.replace(/^\.?\//,''));i.loading='lazy'});
+  t.content.querySelectorAll('a[href]').forEach(a=>{const s=a.getAttribute('href');if(!/^(https?:|mailto:|#)/i.test(s))a.setAttribute('href',blob+s.replace(/^\.?\//,''));if(/^https?:/i.test(a.getAttribute('href')))a.rel='noopener'});
+  return t.innerHTML;
+}
+const readmeOf=a=>a.dev==='Milan'&&inside(a)?`addons/${a.id}/README.txt`:a.dev==='Billy'?`${a.id}/README.txt`:'README.md';
+async function loadReadme(a){
+  const box=$('mRead'),repo=repoOf(a),path=readmeOf(a),dir=path.includes('/')?path.slice(0,path.lastIndexOf('/')+1):'';
+  try{const r=await fetch(`https://raw.githubusercontent.com/${repo}/HEAD/${path.split('/').map(encodeURIComponent).join('/')}`);if(!r.ok)throw new Error(r.status);const t=await r.text();
+    if(location.hash!=='#mod-'+a.id)return;
+    box.innerHTML=/\.txt$/i.test(path)?`<pre class="txt">${esc(t)}</pre>`:await renderMd(t,repo,dir);
+  }catch(e){box.innerHTML=`<p class="pm">The README couldn't load here. <a href="https://github.com/${esc(repo)}">Read it on GitHub</a>.</p>`}
+}
+async function loadReleases(a){
+  const box=$('mRel'),repo=repoOf(a);
+  try{const r=await fetch(`https://api.github.com/repos/${repo}/releases?per_page=6`);if(!r.ok)throw new Error(r.status);const rel=await r.json();
+    if(location.hash!=='#mod-'+a.id)return;
+    if(!rel.length){box.innerHTML='<p class="pm">No releases yet.</p>';return}
+    const notes=await Promise.all(rel.map(x=>x.body?renderMd(x.body,repo,''):Promise.resolve('')));
+    box.innerHTML=rel.map((x,i)=>`<details class="rel"${i?'':' open'}><summary><b>${esc(x.tag_name)}</b> ${esc(day(x.published_at))}</summary>${notes[i]?`<div class="md">${notes[i]}</div>`:''}</details>`).join('')+`<p class="pm"><a href="https://github.com/${esc(repo)}/releases">All releases</a></p>`;
+  }catch(e){box.innerHTML=`<p class="pm"><a href="https://github.com/${esc(repo)}/releases">See releases on GitHub</a></p>`}
+}
+const link=id=>byId[id]?`<a href="#mod-${esc(id)}">${esc(byId[id].n)}</a>`:esc(nm(id));
+function endorseBtn(a){
+  if(!ST.live)return '';
+  if(!ST.login)return '<button type="button" class="pbtn" disabled>Endorse</button>';
+  if(!ST.user)return `<a class="pbtn discord" href="/auth/login?back=${encodeURIComponent('#mod-'+a.id)}">Log in to endorse</a>`;
+  const on=ST.endorsed.has(a.id);return `<button type="button" class="pbtn" id="mEnd" aria-pressed="${on}">${on?'Endorsed':'Endorse'}</button>`;
+}
+function showMod(id){
+  const a=byId[id];if(!a)return showMissing();
+  const nat=inside(a),gh=repoOf(a),rq=[...deps(a.id)],cl=clashOf(a.id);
+  $('view').innerHTML=`<div class="wrap">
+  <p class="crumb"><a href="#list">All addons</a> / <a href="#author-${esc(slug(a.dev))}">${esc(a.dev)}</a></p>
+  <div class="mhead"><div><h1>${esc(a.n)}</h1><p class="lede">${esc(a.d)}</p>
+    <div class="pills"><span class="pill p-${a.k}">${K[a.k]}</span><span class="rv ${a.s}">${RV[a.s]}</span></div></div>
+    <div class="mstats"><div><b id="mD">${fmt(so(a.id).d)}</b><span>downloads</span></div><div><b id="mE">${fmt(so(a.id).e)}</b><span>endorsements</span></div>${endorseBtn(a)}</div></div>
+  <div class="acts2">${nat?`<button type="button" class="pbtn go" id="mZip">Download (.zip)</button>${'showDirectoryPicker' in window?'<button type="button" class="pbtn" id="mDir">Install into addons folder</button>':''}`:''}<button type="button" class="pbtn" id="mAdd" aria-pressed="${has(a.id)}">${has(a.id)?'In your pack':'Add to pack'}</button><a class="pbtn" href="${esc(a.url.includes('/releases')?a.url:'https://github.com/'+gh)}">View on GitHub</a></div>
+  <div class="bar" id="mBar" hidden><i id="mBarI"></i></div><p class="pm" id="mMsg">${nat?(rq.length?'The download includes what it needs: '+esc(rq.map(nm).join(', '))+'.':'One addon folder, straight from the author\'s GitHub. Unzip it into Documents\\RLC Hub Addon Manager\\addons.'):esc((EXTRA[a.id]||{}).how||'')}</p>
+  <div class="mcols"><article class="md" id="mRead"><p class="pm">Loading the README from GitHub…</p></article>
+  <aside class="mside">
+    <div class="panel"><h3>Details</h3><dl><dt>Author</dt><dd><a href="#author-${esc(slug(a.dev))}">${esc(a.dev)}</a></dd><dt>Version</dt><dd>${esc(a.v)}</dd><dt>Made for</dt><dd>${a.g?'RL Career Hub beta.'+esc(a.g):'—'}</dd><dt>Careers</dt><dd>${CR(a.c)}</dd>${nat?`<dt>Addon ID</dt><dd><code>${esc(a.id)}</code></dd>`:''}</dl>${a.note?`<p class="pm" style="margin:8px 0 0">${esc(a.note)}</p>`:''}</div>
+    ${rq.length?`<div class="panel"><h3>Needs</h3><ul>${rq.map(x=>'<li>'+link(x)+'</li>').join('')}</ul></div>`:''}
+    ${cl.length?`<div class="panel"><h3>Can't be in the same save as</h3><ul>${cl.map(x=>'<li>'+link(x)+'</li>').join('')}</ul></div>`:''}
+    <div class="panel"><h3>Versions</h3><div id="mRel"><p class="pm">Loading releases…</p></div></div>
+  </aside></div></div>`;
+  openView(a.n);
+  const mui={m:'mMsg',b:'mBar',bi:'mBarI',btn:['mZip','mDir']};
+  if($('mZip'))$('mZip').onclick=()=>build('zip',[a.id],mui);
+  if($('mDir'))$('mDir').onclick=()=>build('dir',[a.id],mui);
+  $('mAdd').onclick=()=>{toggle(a.id);$('mAdd').setAttribute('aria-pressed',has(a.id));$('mAdd').textContent=has(a.id)?'In your pack':'Add to pack'};
+  if($('mEnd'))$('mEnd').onclick=()=>endorse(a.id);
+  loadReadme(a);loadReleases(a);
+}
+const devStats=d=>{const l=A.filter(a=>a.dev===d);return {l,dl:l.reduce((s,a)=>s+so(a.id).d,0),en:l.reduce((s,a)=>s+so(a.id).e,0)}};
+const avatar=d=>{const gh=AUTH[d];return `<span class="av" aria-hidden="true">${esc(d[0].toUpperCase())}${gh?`<img src="https://github.com/${esc(gh)}.png?size=192" alt="" onerror="this.remove()">`:''}</span>`};
+const card=a=>`<a class="acard" href="#mod-${esc(a.id)}"><b>${esc(a.n)}</b><span class="pm">${esc(a.dev)}, ${esc(a.v)}</span><span class="ds">${esc(a.d)}</span><span class="sl">${statLine(a)}</span></a>`;
+function showAuthor(s){
+  const d=devs.find(x=>slug(x)===s);if(!d)return showMissing();
+  const {l,dl,en}=devStats(d),gh=AUTH[d];
+  $('view').innerHTML=`<div class="wrap"><p class="crumb"><a href="#authors">Authors</a></p>
+  <div class="ahead">${avatar(d)}<div><h1>${esc(d)}</h1><p class="lede">${pl(l.length,'addon')}, ${pl(dl,'download')}, ${pl(en,'endorsement')}</p>${gh?`<p style="margin:6px 0 0"><a href="https://github.com/${esc(gh)}">github.com/${esc(gh)}</a></p>`:''}</div></div>
+  <div class="acards">${l.slice().sort((x,y)=>so(y.id).d-so(x.id).d).map(card).join('')}</div></div>`;
+  openView(d);
+}
+function showAuthors(){
+  $('view').innerHTML=`<div class="wrap"><h1>Authors</h1><p class="lede">Everyone with an addon or tool on the list, most downloaded first.</p>
+  <div class="acards">${devs.map(d=>({d,...devStats(d)})).sort((x,y)=>y.dl-x.dl||y.l.length-x.l.length).map(x=>`<a class="acard" href="#author-${esc(slug(x.d))}"><span style="display:flex;gap:12px;align-items:center">${avatar(x.d).replace('class="av"','class="av" style="width:48px;height:48px;font-size:20px"')}<b>${esc(x.d)}</b></span><span class="sl">${pl(x.l.length,'addon')}, ${pl(x.dl,'download')}, ${pl(x.en,'endorsement')}</span></a>`).join('')}</div></div>`;
+  openView('Authors');
+}
+function showMissing(){$('view').innerHTML='<div class="wrap"><h1>Not found</h1><p class="lede">That page doesn\'t exist. <a href="#list">Browse all addons</a>.</p></div>';openView('Not found')}
+function openView(t){$('view').hidden=false;document.body.classList.add('paged');document.title=t+' · RLCH Addons';scrollTo(0,0)}
+function closeView(){if(!document.body.classList.contains('paged'))return;$('view').hidden=true;$('view').innerHTML='';document.body.classList.remove('paged');document.title='RLCH Addon Compatibility'}
+function route(){
+  const hh=location.hash.slice(1);
+  if(hh.startsWith('mod-'))return showMod(hh.slice(4));
+  if(hh.startsWith('author-'))return showAuthor(hh.slice(7));
+  if(hh==='authors')return showAuthors();
+  const was=document.body.classList.contains('paged');closeView();
+  if(hh==='login-failed'){$('who').insertAdjacentHTML('afterbegin','<span class="toast">Discord login didn\'t finish. Try again.</span>');history.replaceState(null,'',location.pathname);return}
+  adminView();
+  if(was&&hh&&$(hh))$(hh).scrollIntoView();else if(was)scrollTo(0,0);
+}
+function paintCounts(){
+  document.querySelectorAll('[data-sl]').forEach(e=>{const a=byId[e.dataset.sl];if(a)e.textContent=statLine(a)});
+  const hh=location.hash.slice(1);
+  if(hh.startsWith('mod-')&&byId[hh.slice(4)]){const s=so(hh.slice(4));if($('mD'))$('mD').textContent=fmt(s.d);if($('mE'))$('mE').textContent=fmt(s.e)}
+}
+async function endorse(id){
+  const on=!ST.endorsed.has(id),b=$('mEnd');if(b)b.disabled=true;
+  try{const r=await fetch('/api/endorse',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({id,on})}),j=await r.json();if(!r.ok)throw new Error(j.error||r.status);
+    if(j.endorsed)ST.endorsed.add(id);else ST.endorsed.delete(id);so(id).e=j.endorsements;paintCounts();
+    if(b){b.setAttribute('aria-pressed',j.endorsed);b.textContent=j.endorsed?'Endorsed':'Endorse'}
+  }catch(e){if($('mMsg'))$('mMsg').textContent='Not saved: '+e.message}
+  finally{if(b)b.disabled=false}
+}
+function paintWho(){
+  const w=$('who');if(!ST.live){w.innerHTML='';return}
+  if(ST.user)w.innerHTML=`${ST.user.avatar?`<img src="${esc(ST.user.avatar)}" alt="">`:''}<span>${esc(ST.user.name)}</span><button type="button" class="pbtn" id="logout">Log out</button>`;
+  else w.innerHTML=ST.login?`<a class="pbtn discord" href="/auth/login?back=${encodeURIComponent(location.hash)}">Log in with Discord</a>`:'';
+  if($('logout'))$('logout').onclick=async()=>{await fetch('/auth/logout',{method:'POST'}).catch(()=>{});ST.user=null;ST.endorsed=new Set();ST.admin=false;sub.admin=false;paintWho();rs();route()};
+}
+async function loadLive(){
+  try{const [s,m]=await Promise.all([fetch('/api/stats',{cache:'no-store'}),fetch('/api/me',{cache:'no-store'})]);
+    if(!s.ok||!m.ok)throw new Error('offline');const sj=await s.json(),mj=await m.json();
+    ST.live=true;Object.assign(ST.s,sj.stats||{});ST.user=mj.user;ST.endorsed=new Set(mj.endorsed||[]);ST.login=!!mj.login;ST.admin=!!mj.admin;
+    if(ST.admin){sub.admin=true;rs()}
+    if(ST.user&&!$('sBy').value)$('sBy').placeholder=ST.user.name;
+  }catch(e){ST.live=false}
+  paintWho();paintCounts();if(st.s)draw();
+}
+addEventListener('hashchange',route);
+loadSubs().then(()=>{route();return loadLive()}).then(()=>{if(location.hash.startsWith('#mod-'))route()});
+
 // sources
-const S=[['RLC Hub Addon Manager','https://github.com/Dizuyte/RLC-Hub-Addon-Manager'],['RLCH-Addons-Milan',MIL],['Kikubay RLC-MyAddon',KIK],['r1nnit addons','https://github.com/r1nnit'],['First Touch Awards','https://github.com/JustAxou/First-Touch-Awards-Add-on'],['Records Book','https://github.com/Peacestan/records-book'],['Youth Academy & Staff Rework',BIL],...A.filter(a=>!inside(a)).map(a=>[a.n,a.url])];
+const S=[['RLC Hub Addon Manager','https://github.com/Dizuyte/RLC-Hub-Addon-Manager'],['RLCH-Addons-Milan',MIL],['Kikubay RLC-MyAddon',KIK],['Modifier addons (Filiphi)',FIL],['r1nnit addons','https://github.com/r1nnit'],['First Touch Awards','https://github.com/JustAxou/First-Touch-Awards-Add-on'],['Records Book','https://github.com/Peacestan/records-book'],['Youth Academy & Staff Rework',BIL],...A.filter(a=>!inside(a)).map(a=>[a.n,a.url])];
 $('src').innerHTML=S.map(([t,u])=>`<li><a href="${esc(u)}">${esc(t)}</a></li>`).join('');
 }
 </script>

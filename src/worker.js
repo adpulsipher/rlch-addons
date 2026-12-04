@@ -1,6 +1,7 @@
 // rlch-manager.online Worker.
 // Also: Discord login (/auth/*), download counts and endorsements (/api/stats, /api/endorse), and
-// addon submissions (/api/submissions), stored in a D1 database bound as DB.
+// addon submissions (/api/submissions), stored in a D1 database bound as DB. A scheduled job keeps
+// a catalog of every addon.json in sync with GitHub (/api/catalog).
 // Serves the static site from ./public, and /api/zip/<source> which fetches an addon author's
 // latest zip from GitHub so the page can build a pack in the browser (GitHub's downloads don't
 // allow cross-site fetches). Files always come from the author's own repo; nothing is stored here.
@@ -8,17 +9,17 @@
 // GitHub's API limit from 60 to 5,000 lookups an hour.
 
 const SOURCES = {
-  milan:         { repo: 'Dizuyte/RLCH-Addons-Milan', type: 'release-source' },
-  modifier:      { repo: 'FilstaNet/modifier-addons', type: 'release-asset', match: /^Modifier-Addons.*\.zip$/i },
-  'r1-car':      { repo: 'r1nnit/My-Car-Presets-RLCH-ADDON', type: 'release-source' },
-  'r1-pro':      { repo: 'r1nnit/Play-as-a-Pro-RLCH-ADDON', type: 'release-source' },
-  'r1-colors':   { repo: 'r1nnit/Menu-Colors-RLCH-ADDON', type: 'release-source' },
-  'r1-sim':      { repo: 'r1nnit/Sim-the-Rest-RLCH-ADDON', type: 'release-source' },
-  awards:        { repo: 'JustAxou/First-Touch-Awards-Add-on', type: 'release-source' },
-  records:       { repo: 'Peacestan/records-book', type: 'release-source' },
-  kikubay:       { repo: 'Kikubay/RLC-MyAddon', type: 'release-asset', match: /\.zip$/i },
-  'billy-staff': { repo: 'billyjackson7/youth-academy-staff-rework', type: 'repo-file', match: /^staff-rework.*\.zip$/i },
-  'billy-youth': { repo: 'billyjackson7/youth-academy-staff-rework', type: 'repo-file', match: /^youth-academy.*\.zip$/i },
+  milan:         { repo: 'Dizuyte/RLCH-Addons-Milan', type: 'release-source', dev: 'Milan', status: 'approved', label: 'RLCH-Addons-Milan' },
+  modifier:      { repo: 'FilstaNet/modifier-addons', type: 'release-asset', match: /^Modifier-Addons.*\.zip$/i, dev: 'Filiphi', status: 'approved', label: 'Modifier addons' },
+  'r1-car':      { repo: 'r1nnit/My-Car-Presets-RLCH-ADDON', type: 'release-source', dev: 'r1nnit', status: 'community', label: 'My Car Presets' },
+  'r1-pro':      { repo: 'r1nnit/Play-as-a-Pro-RLCH-ADDON', type: 'release-source', dev: 'r1nnit', status: 'community', label: 'Play as a Pro' },
+  'r1-colors':   { repo: 'r1nnit/Menu-Colors-RLCH-ADDON', type: 'release-source', dev: 'r1nnit', status: 'community', label: 'Menu Colors' },
+  'r1-sim':      { repo: 'r1nnit/Sim-the-Rest-RLCH-ADDON', type: 'release-source', dev: 'r1nnit', status: 'community', label: 'Sim the Rest' },
+  awards:        { repo: 'JustAxou/First-Touch-Awards-Add-on', type: 'release-source', dev: 'Axou', status: 'community', label: 'First Touch Awards' },
+  records:       { repo: 'Peacestan/records-book', type: 'release-source', dev: 'Yami', status: 'community', label: 'Records Book' },
+  kikubay:       { repo: 'Kikubay/RLC-MyAddon', type: 'release-asset', match: /\.zip$/i, dev: 'Kikubay', status: 'pending', label: 'Kikubay MyAddons' },
+  'billy-staff': { repo: 'billyjackson7/youth-academy-staff-rework', type: 'repo-file', match: /^staff-rework.*\.zip$/i, dev: 'Billy', status: 'community', label: 'Staff Rework' },
+  'billy-youth': { repo: 'billyjackson7/youth-academy-staff-rework', type: 'repo-file', match: /^youth-academy.*\.zip$/i, dev: 'Billy', status: 'community', label: 'Youth Academy' },
 };
 
 const UA = 'rlch-manager.online';
@@ -71,6 +72,8 @@ const SCHEMA = [
   'CREATE TABLE IF NOT EXISTS users (id TEXT PRIMARY KEY, name TEXT, avatar TEXT, first_seen TEXT, last_seen TEXT)',
   'CREATE TABLE IF NOT EXISTS sessions (token TEXT PRIMARY KEY, user TEXT NOT NULL, expires INTEGER NOT NULL)',
   'CREATE TABLE IF NOT EXISTS submissions (id TEXT PRIMARY KEY, status TEXT NOT NULL, at TEXT NOT NULL, data TEXT NOT NULL)',
+  'CREATE TABLE IF NOT EXISTS sources (key TEXT PRIMARY KEY, repo TEXT NOT NULL, type TEXT NOT NULL, match TEXT, label TEXT, dev TEXT, status TEXT, ref TEXT, synced_at TEXT, ok INTEGER, msg TEXT)',
+  'CREATE TABLE IF NOT EXISTS catalog (id TEXT PRIMARY KEY, source TEXT NOT NULL, seq INTEGER NOT NULL, removed INTEGER NOT NULL DEFAULT 0, data TEXT NOT NULL, first_seen TEXT, updated TEXT)',
 ];
 let ready = null;
 const db = (env) => ready || (ready = env.DB.batch(SCHEMA.map((s) => env.DB.prepare(s))).then(() => env.DB, (e) => { ready = null; throw e; }));
@@ -172,6 +175,123 @@ async function inspect(owner, repo, env) {
   return info;
 }
 
+// ---- Daily addon.json sync -------------------------------------------------------------------
+// Every 30 minutes the scheduled job syncs the source that was synced longest ago, so each source is
+// refreshed several times a day while every run stays small. A sync downloads the same zip the pack
+// builder uses, reads every addon.json in it, and stores them in the catalog table. Each addon keeps
+// the seq number it got when first seen; the page uses it to give new addons stable pack-code slots.
+const DAY_MS = 864e5, RETRY_MS = 2 * 3600e3, STALE_MS = 20 * 3600e3, MAX_ZIP = 40 * 1048576;
+const MANIFEST_ID = /^[A-Za-z0-9][A-Za-z0-9_.-]{0,63}$/;
+
+// Minimal zip reader: lists entries and inflates the few we need (stored or deflate).
+function zipEntries(buf) {
+  const u8 = new Uint8Array(buf), dv = new DataView(buf);
+  let e = u8.length - 22;
+  while (e >= 0 && dv.getUint32(e, true) !== 0x06054b50) e--;
+  if (e < 0) throw new Error('not a zip file');
+  const count = dv.getUint16(e + 10, true);
+  let p = dv.getUint32(e + 16, true);
+  const out = [], td = new TextDecoder();
+  for (let i = 0; i < count && dv.getUint32(p, true) === 0x02014b50; i++) {
+    const method = dv.getUint16(p + 10, true), size = dv.getUint32(p + 20, true);
+    const nl = dv.getUint16(p + 28, true), xl = dv.getUint16(p + 30, true), cl = dv.getUint16(p + 32, true), lho = dv.getUint32(p + 42, true);
+    const name = td.decode(u8.subarray(p + 46, p + 46 + nl)).replace(/\\/g, '/');
+    p += 46 + nl + xl + cl;
+    out.push({ name, method, size, lho });
+  }
+  return { entries: out, read: async (ent) => {
+    const start = ent.lho + 30 + dv.getUint16(ent.lho + 26, true) + dv.getUint16(ent.lho + 28, true);
+    const data = u8.subarray(start, start + ent.size);
+    if (ent.method === 0) return td.decode(data);
+    if (ent.method !== 8) throw new Error('unsupported compression');
+    return new Response(new Blob([data]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).text();
+  } };
+}
+
+const asList = (v) => (Array.isArray(v) ? v : v ? [v] : []).map(String).slice(0, 50);
+function cleanManifest(j, extra) {
+  return {
+    id: String(j.id), name: String(j.name || j.id).slice(0, 120), version: String(j.version || '').slice(0, 40),
+    game: String(j.game || '').slice(0, 60), careers: asList(j.careers), requires: asList(j.requires), conflicts: asList(j.conflicts),
+    hidden: !!j.hidden, author: String(j.author || '').slice(0, 80), description: String(j.description || '').slice(0, 600), ...extra,
+  };
+}
+
+async function seedSources(d) {
+  await d.batch(Object.entries(SOURCES).map(([key, s]) => d.prepare(
+    'INSERT INTO sources (key, repo, type, match, label, dev, status) VALUES (?, ?, ?, ?, ?, ?, ?) ON CONFLICT(key) DO UPDATE SET repo = excluded.repo, type = excluded.type, match = excluded.match, label = excluded.label, dev = excluded.dev, status = excluded.status'
+  ).bind(key, s.repo, s.type, s.match ? s.match.source : null, s.label, s.dev, s.status)));
+}
+async function getSource(env, key) {
+  if (SOURCES[key]) return SOURCES[key];
+  if (!env.DB || !/^sub-[a-z0-9-]{1,60}$/.test(key)) return null;
+  const row = await (await db(env)).prepare('SELECT * FROM sources WHERE key = ?').bind(key).first();
+  return row ? { repo: row.repo, type: row.type, match: row.match ? new RegExp(row.match, 'i') : null, dev: row.dev, status: row.status, label: row.label } : null;
+}
+
+async function syncSource(env, key) {
+  const d = await db(env), now = new Date().toISOString();
+  const src = await getSource(env, key);
+  if (!src) throw new Error('Unknown source ' + key);
+  try {
+    const { url, version } = await locate(src, env);
+    const r = await fetch(url, { headers: { 'User-Agent': UA }, redirect: 'follow' });
+    if (!r.ok) throw new Error(`download answered ${r.status}`);
+    const buf = await r.arrayBuffer();
+    if (buf.byteLength > MAX_ZIP) throw new Error('zip is over 40 MB');
+    const zip = zipEntries(buf), names = new Set(zip.entries.map((x) => x.name.toLowerCase()));
+    const found = [];
+    for (const ent of zip.entries.filter((x) => /(^|\/)addon\.json$/i.test(x.name)).sort((a, b) => a.name.localeCompare(b.name)).slice(0, 80)) {
+      let j;
+      try { j = JSON.parse((await zip.read(ent)).replace(/^﻿/, '')); } catch (e) { continue; }
+      if (!j || typeof j.id !== 'string' || !MANIFEST_ID.test(j.id)) continue;
+      const dir = ent.name.slice(0, -'addon.json'.length);
+      const readme = ['README.md', 'README.txt', 'readme.md', 'readme.txt'].map((f) => dir + f).find((f) => names.has(f.toLowerCase()));
+      // GitHub source zips start with "owner-repo-sha/", so the rest of the path is the path in the repo.
+      const repoPath = (x) => (src.type === 'release-source' ? x.split('/').slice(1).join('/') : null);
+      found.push(cleanManifest(j, { readme: readme ? repoPath(readme) : null, folder: dir.split('/').filter(Boolean).pop() || null }));
+    }
+    // A release with no addon.json at all is treated as a failed sync, so a broken upload never wipes the list.
+    if (!found.length) throw new Error('no addon.json found in ' + version);
+    const stmts = found.map((m) => d.prepare(
+      'INSERT INTO catalog (id, source, seq, removed, data, first_seen, updated) VALUES (?, ?, (SELECT COALESCE(MAX(seq), 0) + 1 FROM catalog), 0, ?, ?, ?) ON CONFLICT(id) DO UPDATE SET source = excluded.source, removed = 0, data = excluded.data, updated = excluded.updated'
+    ).bind(m.id, key, JSON.stringify(m), now, now));
+    stmts.push(d.prepare('UPDATE catalog SET removed = 1, updated = ? WHERE source = ? AND removed = 0 AND id NOT IN (SELECT value FROM json_each(?))').bind(now, key, JSON.stringify(found.map((m) => m.id))));
+    stmts.push(d.prepare('UPDATE sources SET ref = ?, synced_at = ?, ok = 1, msg = ? WHERE key = ?').bind(version, now, `${found.length} addon${found.length === 1 ? '' : 's'}`, key));
+    await d.batch(stmts);
+    return { key, ok: true, version, addons: found.length };
+  } catch (e) {
+    await d.prepare('UPDATE sources SET synced_at = ?, ok = 0, msg = ? WHERE key = ?').bind(now, String(e.message).slice(0, 200), key).run();
+    return { key, ok: false, error: e.message };
+  }
+}
+
+async function syncDue(env) {
+  const d = await db(env);
+  await seedSources(d);
+  const now = Date.now();
+  const row = await d.prepare(
+    'SELECT key FROM sources WHERE synced_at IS NULL OR (ok = 1 AND synced_at < ?) OR (ok = 0 AND synced_at < ?) ORDER BY synced_at IS NOT NULL, synced_at LIMIT 1'
+  ).bind(new Date(now - STALE_MS).toISOString(), new Date(now - RETRY_MS).toISOString()).first();
+  return row ? syncSource(env, row.key) : { idle: true };
+}
+
+// A verified submission whose repo has addon.json files (or a release zip) becomes a source.
+const subKey = (id) => 'sub-' + id.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 60);
+async function attachSubmission(env, item) {
+  const d = await db(env), key = subKey(item.id);
+  if (SOURCES[key]) return null;
+  const type = (item.addons || []).length ? 'release-source' : (item.zips || []).length ? 'release-asset' : null;
+  if (!type) return null; // a standalone tool: stays a submission card only
+  await d.prepare('INSERT INTO sources (key, repo, type, match, label, dev, status) VALUES (?, ?, ?, ?, ?, ?, ?) ON CONFLICT(key) DO UPDATE SET repo = excluded.repo, type = excluded.type, match = excluded.match, label = excluded.label, dev = excluded.dev, status = excluded.status')
+    .bind(key, item.owner + '/' + item.repo, type, type === 'release-asset' ? '\\.zip$' : null, item.repo, item.owner, 'verified').run();
+  return syncSource(env, key);
+}
+async function detachSubmission(env, item) {
+  const d = await db(env), key = subKey(item.id), now = new Date().toISOString();
+  await d.batch([d.prepare('DELETE FROM sources WHERE key = ?').bind(key), d.prepare('UPDATE catalog SET removed = 1, updated = ? WHERE source = ?').bind(now, key)]);
+}
+
 async function api(request, env, url) {
   if (!env.DB) return json({ error: "The database isn't connected yet (D1 binding DB)." }, 503);
   const d = await db(env), method = request.method, path = url.pathname;
@@ -208,6 +328,20 @@ async function api(request, env, url) {
     return json({ id, endorsements: n, endorsed: body.on !== false });
   }
 
+  if (path === '/api/catalog' && method === 'GET') {
+    await seedSources(d);
+    const sources = (await d.prepare('SELECT key, repo, type, label, dev, status, ref, synced_at, ok, msg FROM sources').all()).results;
+    const addons = (await d.prepare('SELECT id, source, seq, removed, data, first_seen, updated FROM catalog ORDER BY seq').all()).results.map((r) => ({ ...r, data: JSON.parse(r.data) }));
+    return json({ sources, addons });
+  }
+  if (path === '/api/sync' && method === 'POST') {
+    if (!(await isAdmin(request, env))) return json({ error: 'Only an admin can do that.' }, 401);
+    await seedSources(d);
+    const body = await request.json().catch(() => ({}));
+    if (body.key) return json(await syncSource(env, String(body.key)));
+    return json({ keys: (await d.prepare('SELECT key FROM sources ORDER BY key').all()).results.map((r) => r.key) });
+  }
+
   // Submissions: anyone posts a GitHub link; it stays "unverified" until an admin verifies it.
   const all = async () => (await d.prepare('SELECT data FROM submissions ORDER BY at DESC').all()).results.map((r) => JSON.parse(r.data));
   const put = (item) => d.prepare('INSERT INTO submissions (id, status, at, data) VALUES (?, ?, ?, ?) ON CONFLICT(id) DO UPDATE SET status = excluded.status, data = excluded.data').bind(item.id, item.status, item.at, JSON.stringify(item)).run();
@@ -237,16 +371,22 @@ async function api(request, env, url) {
     const row = await d.prepare('SELECT data FROM submissions WHERE id = ?').bind(String(body.id || '').toLowerCase()).first();
     if (!row) return json({ error: 'No such submission.' }, 404);
     const item = JSON.parse(row.data);
-    if (body.remove) { await d.prepare('DELETE FROM submissions WHERE id = ?').bind(item.id).run(); return json({ removed: item.id }); }
+    if (body.remove) { await detachSubmission(env, item); await d.prepare('DELETE FROM submissions WHERE id = ?').bind(item.id).run(); return json({ removed: item.id }); }
     if (body.recheck) { try { Object.assign(item, await inspect(item.owner, item.repo, env)); } catch (e) { return json({ error: e.message }, 502); } }
     if (body.status === 'verified' || body.status === 'unverified') { item.status = body.status; item.verifiedAt = body.status === 'verified' ? new Date().toISOString() : null; }
     await put(item);
-    return json({ item });
+    let sync = null;
+    if (item.status === 'verified') sync = await attachSubmission(env, item);
+    else await detachSubmission(env, item);
+    return json({ item, sync });
   }
   return json({ error: 'Not found' }, 404);
 }
 
 export default {
+  async scheduled(event, env, ctx) {
+    if (env.DB) ctx.waitUntil(syncDue(env));
+  },
   async fetch(request, env) {
     const url = new URL(request.url);
     try {
@@ -258,7 +398,7 @@ export default {
     const m = /^\/api\/zip\/([a-z0-9-]+)$/.exec(url.pathname);
     if (!m) return env.ASSETS.fetch(request);
     if (request.method !== 'GET') return json({ error: 'Use GET' }, 405);
-    const src = SOURCES[m[1]];
+    const src = await getSource(env, m[1]).catch(() => null);
     if (!src) return json({ error: 'Unknown source' }, 404);
     try {
       const { url: zipUrl, version } = await locate(src, env);

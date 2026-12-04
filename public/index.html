@@ -206,6 +206,11 @@ body.paged>header.band,body.paged>main{display:none}
 .acard b{font-size:16px}
 .acard .ds{flex:1}
 .sl{font-size:13px;color:var(--mute);margin-top:2px}
+.faq{max-width:820px}
+.faq h2{font-size:clamp(22px,2.6vw,26px);margin:30px 0 8px}
+.faq p,.faq li{font-size:16px;max-width:70ch}
+.faq ol,.faq ul{padding-left:22px}
+.faq .toc{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px;margin:14px 0 0;padding:0;list-style:none}
 .toast{background:var(--osoft);border:1px solid var(--orange);border-radius:8px;padding:6px 10px}
 @media(max-width:800px){.mhead,.mcols{grid-template-columns:minmax(0,1fr)}.ahead{flex-direction:column;align-items:start}.av{width:72px;height:72px}}
 @media(max-width:900px){.build{grid-template-columns:minmax(0,1fr)}.pack{position:static}.sum{display:flex;position:sticky;top:0;z-index:2}}
@@ -216,7 +221,7 @@ body.paged>header.band,body.paged>main{display:none}
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
 <body>
-<div class="topbar"><div class="tb"><a class="brand" href="#">RLCH Addons</a><nav class="tnav" aria-label="Site"><a href="#list">Browse</a><a href="#authors">Authors</a><a href="#build">Build a pack</a><a href="#submit">Submit</a></nav><span id="who"></span></div></div>
+<div class="topbar"><div class="tb"><a class="brand" href="#">RLCH Addons</a><nav class="tnav" aria-label="Site"><a href="#list">Browse</a><a href="#authors">Authors</a><a href="#build">Build a pack</a><a href="#submit">Submit</a><a href="#faq">FAQ</a></nav><span id="who"></span></div></div>
 <section id="view" class="band" hidden aria-live="polite"></section>
 <header class="band"><div class="wrap">
   <div class="top">
@@ -283,7 +288,7 @@ body.paged>header.band,body.paged>main{display:none}
       <button type="button" data-k="out" aria-pressed="false">Outside it</button>
     </div>
     <label for="fc">Career<select id="fc"><option value="">Any</option><option value="m">Manager</option><option value="p">Player</option></select></label>
-    <label for="fr">Review<select id="fr"><option value="">Any</option><option value="approved">Approved list</option><option value="pending">Awaiting review</option><option value="community">Not reviewed by STA/Elekid</option></select></label>
+    <label for="fr">Review<select id="fr"><option value="">Any</option><option value="approved">Approved list</option><option value="pending">Awaiting review</option><option value="community">Not reviewed by STA/Elekid</option><option value="verified">Verified submission</option></select></label>
     <label for="fd">Developer<select id="fd"><option value="">Any</option></select></label>
     <label for="fs">Sort<select id="fs"><option value="">List order</option><option value="d">Most downloaded</option><option value="e">Most endorsed</option><option value="n">Name</option></select></label>
     <span class="count" id="count"></span>
@@ -342,6 +347,7 @@ body.paged>header.band,body.paged>main{display:none}
         <div class="seg" role="group" aria-label="Show submissions"><button type="button" data-sf="all" aria-pressed="true">All</button><button type="button" data-sf="unverified" aria-pressed="false">Unverified</button><button type="button" data-sf="verified" aria-pressed="false">Verified</button></div>
       </div>
       <div class="subs" id="subs"><p class="pm">Loading submissions…</p></div>
+      <div class="row" id="syncBox" hidden style="margin-top:14px"><button type="button" class="pbtn" id="syncGo">Sync addon data now</button><span class="pm" id="syncMsg">Re-reads every addon.json from GitHub. It also runs by itself every 30 minutes.</span></div>
     </div>
   </div>
   <div id="admin" class="panel" hidden>
@@ -354,7 +360,7 @@ body.paged>header.band,body.paged>main{display:none}
 </main>
 
 <footer class="band"><div class="wrap">
-  <p>How this list is checked: each repo is read for an <code>addon.json</code> in the format of the Addon Manager's <a href="https://github.com/Dizuyte/RLC-Hub-Addon-Manager/blob/main/docs/ADDONS.md">addon guide</a>. Versions are the latest release tag; IDs, careers, requirements and conflicts come from each addon.json. Review status is as posted on the RLCH Discord. Kikubay's addons were read from the MyAddons v1.6 release zip.</p>
+  <p>How this list is checked: each addon's version, game version, careers, requirements and clashes come from its <code>addon.json</code> (the format in the Addon Manager's <a href="https://github.com/Dizuyte/RLC-Hub-Addon-Manager/blob/main/docs/ADDONS.md">addon guide</a>) in the author's latest GitHub release, re-read automatically at least once a day. <span id="syncInfo"></span> Descriptions are written for this site. Review status is as posted on the RLCH Discord. See the <a href="#faq">FAQ</a>.</p>
   <p>Modifier comes two ways: the all-in-one launcher from <a href="https://github.com/FilstaNet/carrer-mod-modifier/releases">carrer-mod-modifier</a>, and 21 Addon Manager addons from <a href="https://github.com/FilstaNet/modifier-addons/releases">modifier-addons</a> (read from the Modifier-Addons v0.14.0 zip).</p>
   <ul id="src"></ul>
   <p>Fan-made reference, not affiliated with RL Career Hub, STA or Elekid. Each addon belongs to its author.</p>
@@ -435,29 +441,35 @@ const nm=id=>byId[id]?byId[id].n:(LIB[id]||id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const inside=a=>a.k==='native';
 const K={native:'Yes, addon',ported:'Use Milan\'s port',standalone:'No, own launcher',separate:'Separate app'};
-const RV={approved:'Approved list',pending:'Awaiting STA/Elekid review',community:'Not reviewed by STA/Elekid'};
+const RV={approved:'Approved list',pending:'Awaiting STA/Elekid review',community:'Not reviewed by STA/Elekid',verified:'Verified submission'};
 const CR=c=>c==='mp'?'Manager & player':c==='m'?'Manager':c==='p'?'Player':'n/a';
 const $=id=>document.getElementById(id);
 
 // clashes: declared both ways, plus through a library one side requires
 const pairs=new Map();
 const addP=(x,y,why)=>{if(x===y)return;const k=[x,y].sort().join('|');if(!pairs.has(k))pairs.set(k,{a:[x,y].sort(),why})};
-A.forEach(a=>a.con.forEach(c=>addP(a.id,c,'Declared by '+a.n)));
-A.forEach(a=>a.con.forEach(c=>A.forEach(b=>{if(b.req.includes(c))addP(a.id,b.id,b.n+' needs '+nm(c)+', which '+a.n+' blocks')})));
+function buildPairs(){
+  pairs.clear();
+  A.forEach(a=>a.con.forEach(c=>addP(a.id,c,'Declared by '+a.n)));
+  A.forEach(a=>a.con.forEach(c=>A.forEach(b=>{if(b.req.includes(c))addP(a.id,b.id,b.n+' needs '+nm(c)+', which '+a.n+' blocks')})));
+  $('clashes').innerHTML=[...pairs.values()].sort((p,q)=>nm(p.a[0]).localeCompare(nm(q.a[0]))).map(p=>`<div class="clash"><span>${esc(nm(p.a[0]))}</span><span class="vs">VS</span><span>${esc(nm(p.a[1]))}</span><span class="why">${esc(p.why)}</span></div>`).join('');
+}
 const clashOf=id=>[...pairs.values()].filter(p=>p.a.includes(id)).map(p=>p.a[0]===id?p.a[1]:p.a[0]);
-$('clashes').innerHTML=[...pairs.values()].sort((p,q)=>nm(p.a[0]).localeCompare(nm(q.a[0]))).map(p=>`<div class="clash"><span>${esc(nm(p.a[0]))}</span><span class="vs">VS</span><span>${esc(nm(p.a[1]))}</span><span class="why">${esc(p.why)}</span></div>`).join('');
+buildPairs();
 
 // scoreboard
 const groups=list=>{const g={};list.forEach(a=>{const d=a.k==='native'?a.dev:'Outside the manager';(g[d]=g[d]||[]).push(a)});return g};
 const chips=list=>Object.entries(groups(list)).map(([d,l])=>`<div class="grp"><h3>${esc(d)} · ${l.length}</h3><div class="chips">${l.map(a=>`<button type="button" class="chip${a.s==='pending'?' pend':''}" data-i="${a.i}">${esc(a.n)}</button>`).join('')}</div></div>`).join('');
-const IN=A.filter(inside),OUT=A.filter(a=>!inside(a));
-$('nIn').textContent=IN.length;$('nOut').textContent=OUT.length;
-$('chipsIn').innerHTML=chips(IN);$('chipsOut').innerHTML=chips(OUT);
+function paintBug(){const IN=A.filter(inside),OUT=A.filter(a=>!inside(a));
+  $('nIn').textContent=IN.length;$('nOut').textContent=OUT.length;
+  $('chipsIn').innerHTML=chips(IN);$('chipsOut').innerHTML=chips(OUT)}
+paintBug();
+document.querySelector('.bug').addEventListener('click',e=>{const b=e.target.closest('.chip');if(b)location.hash='mod-'+A[+b.dataset.i].id});
 
 // builder state
 const bs={c:'m',p:[]};
 try{Object.assign(bs,JSON.parse(localStorage.getItem('rlch-pack')||'{}'))}catch(e){}
-if(!Array.isArray(bs.p))bs.p=[];bs.p=bs.p.filter(id=>byId[id]);if(bs.c!=='p')bs.c='m';
+if(!Array.isArray(bs.p))bs.p=[];const savedP=bs.p.slice();let packTouched=false;bs.p=bs.p.filter(id=>byId[id]);if(bs.c!=='p')bs.c='m';
 const has=id=>bs.p.includes(id);
 // stats + login state (filled from /api/stats and /api/me on the live site)
 const ST={s:{},user:null,endorsed:new Set(),login:false,admin:false,live:false};
@@ -469,8 +481,9 @@ const AUTH={Milan:'Dizuyte',r1nnit:'r1nnit',Axou:'JustAxou',Yami:'Peacestan',Bil
 const repoOf=a=>{const m=/github\.com\/([^/]+\/[^/#?]+)/.exec(a.url);return m?m[1]:''};
 const statLine=a=>`${fmt(so(a.id).d)} download${so(a.id).d===1?'':'s'}, ${fmt(so(a.id).e)} endorsement${so(a.id).e===1?'':'s'}`;
 // filters
-const devs=[...new Set(A.map(a=>a.dev))];
-$('fd').innerHTML+=devs.map(d=>`<option>${esc(d)}</option>`).join('');
+const devs=[];
+const paintDevs=()=>{devs.splice(0,devs.length,...new Set(A.map(a=>a.dev)));$('fd').innerHTML='<option value="">Any</option>'+devs.map(d=>`<option>${esc(d)}</option>`).join('')};
+paintDevs();
 const st={k:'all',q:'',c:'',r:'',d:'',s:''};
 try{Object.assign(st,JSON.parse(localStorage.getItem('rlch-filters')||'{}'))}catch(e){}
 const dep=a=>{const r=a.req.map(x=>'Needs '+esc(nm(x)));const c=clashOf(a.id).map(x=>'<span class="x">Not with '+esc(nm(x))+'</span>');return [...r,...c].join('<br>')||'—'};
@@ -487,7 +500,7 @@ function draw(){
 document.querySelectorAll('#list .seg button').forEach(b=>b.addEventListener('click',()=>{st.k=b.dataset.k;draw()}));
 $('q').addEventListener('input',e=>{st.q=e.target.value;draw()});
 [['fc','c'],['fr','r'],['fd','d'],['fs','s']].forEach(([id,k])=>$(id).addEventListener('change',e=>{st[k]=e.target.value;draw()}));
-document.querySelectorAll('.chip').forEach(b=>b.addEventListener('click',()=>{location.hash='mod-'+A[+b.dataset.i].id}));
+
 draw();
 
 // builder
@@ -507,7 +520,7 @@ const code=()=>{let n=bs.c==='p'?1n:0n;bs.p.forEach(id=>{const i=ORDER.indexOf(i
 const decode=txt=>{const t=txt.trim();const o=/^rlch:([mp]):(.*)$/i.exec(t);if(o)return {c:o[1].toLowerCase(),ids:o[2].split(',').map(s=>s.trim()).filter(Boolean)};
   const m=/^(?:RLCH1-)?([0-9A-Za-z]+)$/.exec(t);if(!m)return null;let n=0n;for(const ch of m[1])n=n*62n+BigInt(B62.indexOf(ch));
   return {c:(n&1n)?'p':'m',ids:ORDER.filter((id,i)=>(n>>BigInt(i+1))&1n)}};
-const save=()=>{try{localStorage.setItem('rlch-pack',JSON.stringify(bs))}catch(e){}};
+const save=()=>{packTouched=true;try{localStorage.setItem('rlch-pack',JSON.stringify(bs))}catch(e){}};
 function upd(){const f=document.activeElement&&document.activeElement.id;save();rp();rb();draw();if(f&&$(f))$(f).focus()}
 function toggle(id,on){const i=bs.p.indexOf(id);if(on===undefined)on=i<0;if(on&&i<0)bs.p.push(id);if(!on&&i>=0)bs.p.splice(i,1);upd()}
 function drop(id){if(has(id))bs.p.splice(bs.p.indexOf(id),1);else bs.p=bs.p.filter(p=>!deps(p).has(id));upd()}
@@ -581,7 +594,9 @@ $('cpCode').addEventListener('click',()=>copy(bs.p.length?code():'','Pack code')
 $('ldCode').addEventListener('click',()=>{const r=decode($('code').value);if(!r){$('cpMsg').textContent='That isn\'t a pack code. It looks like RLCH1-3fK9a.';return}const ok=r.ids.filter(id=>byId[id]);bs.c=r.c;bs.p=[...new Set(ok)];upd();$('cpMsg').textContent=`Loaded ${ok.length} addon${ok.length===1?'':'s'}`+(r.ids.length>ok.length?`, skipped ${r.ids.length-ok.length} unknown`:'')+'.'});
 // one-click pack: /api/zip/<source> on the site's Worker streams each author's latest zip from GitHub
 const SRCID={'car-presets':'r1-car','play-as-pro':'r1-pro','menu-colors':'r1-colors','sim-rest':'r1-sim','first-touch-awards':'awards','records-book':'records','staff-rework':'billy-staff','youth-academy':'billy-youth'};
-const srcOf=id=>/^modifier(-|$)/.test(id)?'modifier':HID.includes(id)||(byId[id]&&byId[id].dev==='Milan')?'milan':SRCID[id]||(byId[id]&&byId[id].dev==='Kikubay'?'kikubay':null);
+const CAT={src:{},type:{},label:{},synced:null};
+const lbl=k=>SRCL[k]||CAT.label[k]||k;
+const srcOf=id=>CAT.src[id]||(/^modifier(-|$)/.test(id)?'modifier':HID.includes(id)||(byId[id]&&byId[id].dev==='Milan')?'milan':SRCID[id]||(byId[id]&&byId[id].dev==='Kikubay'?'kikubay':null));
 const SRCL={modifier:'Modifier addons',milan:'RLCH-Addons-Milan','r1-car':'My Car Presets','r1-pro':'Play as a Pro','r1-colors':'Menu Colors','r1-sim':'Sim the Rest',awards:'First Touch Awards',records:'Records Book',kikubay:'Kikubay MyAddons','billy-staff':'Staff Rework','billy-youth':'Youth Academy'};
 const ZB=new Set(['milan','r1-car','r1-pro','r1-colors','r1-sim','awards','records']); // GitHub source zips: the top folder is the repo, not an addon
 let JZ=null;
@@ -592,10 +607,10 @@ const bar=f=>{$(UI.b).hidden=f==null;$(UI.bi).style.width=Math.round((f||0)*100)
 const MB=n=>(n/1048576).toFixed(1)+' MB';
 async function getZip(key,step,steps){
   const r=await fetch('/api/zip/'+key,{cache:'no-store'});
-  if(!r.ok){let m='';try{m=(await r.json()).error}catch(e){}throw new Error(SRCL[key]+': '+(m||'the download answered '+r.status)+'.')}
+  if(!r.ok){let m='';try{m=(await r.json()).error}catch(e){}throw new Error(lbl(key)+': '+(m||'the download answered '+r.status)+'.')}
   const total=+r.headers.get('content-length')||0,rd=r.body.getReader(),parts=[];let got=0;
   for(;;){const {done,value}=await rd.read();if(done)break;parts.push(value);got+=value.length;
-    gmsg(`Downloading ${SRCL[key]} (${step+1} of ${steps}): ${MB(got)}${total?' of '+MB(total):''}`);bar((step+(total?got/total:.5))/steps)}
+    gmsg(`Downloading ${lbl(key)} (${step+1} of ${steps}): ${MB(got)}${total?' of '+MB(total):''}`);bar((step+(total?got/total:.5))/steps)}
   const buf=new Uint8Array(got);let o=0;for(const p of parts){buf.set(p,o);o+=p.length}return buf;
 }
 async function collect(JSZip,buf,want,zb){
@@ -622,8 +637,8 @@ async function build(mode,only,ui){
   try{
     const JSZip=await jszip(),keys=[...new Set([...want].map(srcOf).filter(Boolean))],found=new Map();
     for(let k=0;k<keys.length;k++){
-      const buf=await getZip(keys[k],k,keys.length);gmsg(`Unpacking ${SRCL[keys[k]]}…`);
-      for(const a of await collect(JSZip,buf,want,ZB.has(keys[k])))if(!found.has(a.id))found.set(a.id,a);
+      const buf=await getZip(keys[k],k,keys.length);gmsg(`Unpacking ${lbl(keys[k])}…`);
+      for(const a of await collect(JSZip,buf,want,ZB.has(keys[k])||CAT.type[keys[k]]==='release-source'))if(!found.has(a.id))found.set(a.id,a);
     }
     const list=[...found.values()],miss=[...want].filter(id=>!found.has(id));
     if(!list.length)throw new Error('none of the picked addons were found in the downloads.');
@@ -659,6 +674,7 @@ try{sub.key=localStorage.getItem('rlch-admin')||''}catch(e){}
 const day=s=>{try{return new Date(s).toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'})}catch(e){return ''}};
 const ghref=s=>'https://github.com/'+encodeURIComponent(s.owner)+'/'+encodeURIComponent(s.repo);
 function rs(){
+  if($('syncBox'))$('syncBox').hidden=!sub.admin;
   const L=sub.items.filter(s=>sub.f==='all'||s.status===sub.f),nv=sub.items.filter(s=>s.status==='verified').length;
   $('subCount').textContent=sub.items.length?`${sub.items.length} submitted, ${nv} verified`:'Submitted';
   document.querySelectorAll('[data-sf]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.sf===sub.f));
@@ -718,7 +734,7 @@ async function renderMd(text,repo,dir){
   t.content.querySelectorAll('a[href]').forEach(a=>{const s=a.getAttribute('href');if(!/^(https?:|mailto:|#)/i.test(s))a.setAttribute('href',blob+s.replace(/^\.?\//,''));if(/^https?:/i.test(a.getAttribute('href')))a.rel='noopener'});
   return t.innerHTML;
 }
-const readmeOf=a=>a.dev==='Milan'&&inside(a)?`addons/${a.id}/README.txt`:a.dev==='Billy'?`${a.id}/README.txt`:'README.md';
+const readmeOf=a=>a.readme?a.readme:a.dev==='Milan'&&inside(a)?`addons/${a.id}/README.txt`:a.dev==='Billy'?`${a.id}/README.txt`:'README.md';
 async function loadReadme(a){
   const box=$('mRead'),repo=repoOf(a),path=readmeOf(a),dir=path.includes('/')?path.slice(0,path.lastIndexOf('/')+1):'';
   try{const r=await fetch(`https://raw.githubusercontent.com/${repo}/HEAD/${path.split('/').map(encodeURIComponent).join('/')}`);if(!r.ok)throw new Error(r.status);const t=await r.text();
@@ -754,7 +770,7 @@ function showMod(id){
   <div class="bar" id="mBar" hidden><i id="mBarI"></i></div><p class="pm" id="mMsg">${nat?(rq.length?'The download includes what it needs: '+esc(rq.map(nm).join(', '))+'.':'One addon folder, straight from the author\'s GitHub. Unzip it into Documents\\RLC Hub Addon Manager\\addons.'):esc((EXTRA[a.id]||{}).how||'')}</p>
   <div class="mcols"><article class="md" id="mRead"><p class="pm">Loading the README from GitHub…</p></article>
   <aside class="mside">
-    <div class="panel"><h3>Details</h3><dl><dt>Author</dt><dd><a href="#author-${esc(slug(a.dev))}">${esc(a.dev)}</a></dd><dt>Version</dt><dd>${esc(a.v)}</dd><dt>Made for</dt><dd>${a.g?'RL Career Hub beta.'+esc(a.g):'—'}</dd><dt>Careers</dt><dd>${CR(a.c)}</dd>${nat?`<dt>Addon ID</dt><dd><code>${esc(a.id)}</code></dd>`:''}</dl>${a.note?`<p class="pm" style="margin:8px 0 0">${esc(a.note)}</p>`:''}</div>
+    <div class="panel"><h3>Details</h3><dl><dt>Author</dt><dd><a href="#author-${esc(slug(a.dev))}">${esc(a.dev)}</a></dd><dt>Version</dt><dd>${esc(a.v)}</dd><dt>Made for</dt><dd>${a.g?'RL Career Hub beta.'+esc(a.g):'—'}</dd><dt>Careers</dt><dd>${CR(a.c)}</dd>${nat?`<dt>Addon ID</dt><dd><code>${esc(a.id)}</code></dd>`:''}${a.synced?`<dt>Checked</dt><dd>${esc(day(a.synced))}, from GitHub</dd>`:''}</dl>${a.note?`<p class="pm" style="margin:8px 0 0">${esc(a.note)}</p>`:''}</div>
     ${rq.length?`<div class="panel"><h3>Needs</h3><ul>${rq.map(x=>'<li>'+link(x)+'</li>').join('')}</ul></div>`:''}
     ${cl.length?`<div class="panel"><h3>Can't be in the same save as</h3><ul>${cl.map(x=>'<li>'+link(x)+'</li>').join('')}</ul></div>`:''}
     <div class="panel"><h3>Versions</h3><div id="mRel"><p class="pm">Loading releases…</p></div></div>
@@ -783,6 +799,36 @@ function showAuthors(){
   <div class="acards">${devs.map(d=>({d,...devStats(d)})).sort((x,y)=>y.dl-x.dl||y.l.length-x.l.length).map(x=>`<a class="acard" href="#author-${esc(slug(x.d))}"><span style="display:flex;gap:12px;align-items:center">${avatar(x.d).replace('class="av"','class="av" style="width:48px;height:48px;font-size:20px"')}<b>${esc(x.d)}</b></span><span class="sl">${pl(x.l.length,'addon')}, ${pl(x.dl,'download')}, ${pl(x.en,'endorsement')}</span></a>`).join('')}</div></div>`;
   openView('Authors');
 }
+const FAQ=[
+['faq-what','What is this site?',`<p>A fan-made list of the community addons for RL Career Hub. It shows whether each one runs in Milan's <a href="https://github.com/Dizuyte/RLC-Hub-Addon-Manager">RLC Hub Addon Manager</a>, what it needs and clashes with, and lets you build a modpack and download it in one click. It isn't affiliated with RL Career Hub, STA or Elekid, and every addon belongs to its author.</p>`],
+['faq-updates','Do addon authors have to update their info here?',`<p>No. Authors just keep releasing on GitHub the way they already do.</p>
+<ul><li>Every addon has an <code>addon.json</code> file with its version, game version, careers, what it needs and what it clashes with. The site re-reads those from each author's latest GitHub release by itself, at least once a day.</li>
+<li>New addons added to a repo that's already listed show up automatically, and ones the author removes drop off.</li>
+<li>Downloads always pull the newest release, and each addon page loads its README and version notes live from GitHub.</li>
+<li>When a submitted repo gets verified, its addons join the list and the pack builder the same way.</li></ul>
+<p>The only thing written by hand is the short description of addons that were here from the start. If one is wrong, tell TechTron on the RLCH Discord.</p>`],
+['faq-inside','What does "runs inside the Addon Manager" mean?',`<p>Those addons are folders with an <code>addon.json</code> that the Addon Manager loads into its own copy of the game. You turn them on per save, above the Start button of a new career. The orange ones run outside it: their own launcher (like the Modifier .exe, RL Career+ or Overhaul) or a separate app (like RL Career Casters). Launchers start the normal game, so they don't load your Addon Manager addons.</p>`],
+['faq-install','How do I install a pack?',`<ol><li>Install <a href="https://github.com/Dizuyte/RLC-Hub-Addon-Manager/releases">RLC Hub Addon Manager</a> and start the game with its shortcut once.</li>
+<li>Pick addons in <a href="#build">Build a pack</a> (or open an addon's page) and click <b>Download</b>.</li>
+<li>Open the zip and drag the folders into <code>Documents\\RLC Hub Addon Manager\\addons</code>.</li>
+<li>Restart the Addon Manager, start a new career and turn the addons on above Start.</li></ol>`],
+['faq-folder','Why don\'t I see "Install into addons folder"?',`<p>That button writes straight into a folder on your computer, which only Chrome and Edge allow websites to do. In Firefox, Zen, Safari and others, use <b>Download (.zip)</b> instead. It's the same files.</p>`],
+['faq-safe','Where do the downloads come from? Are they safe?',`<p>Straight from each author's own GitHub. This site doesn't host, change or scan the files; it only picks out the addon folders you asked for. The review label on each addon (Approved list, Awaiting review, Not reviewed) is what STA and Elekid have posted on the RLCH Discord. As with any mod, only install what you trust.</p>`],
+['faq-clash','Why can two addons not be in the same save?',`<p>Authors declare clashes in their <code>addon.json</code>, usually because both change the same part of the game. The Addon Manager won't let one save use both. The pack builder warns you and offers a one-click fix. Some clashes come through a shared library: if addon A needs a library that addon B blocks, A and B clash too.</p>`],
+['faq-beta','What does "made for beta.35" mean?',`<p>It's the RL Career Hub version the author tested with. On a newer version the Addon Manager shows a warning but still loads the addon, and many work fine.</p>`],
+['faq-codes','What is a pack code?',`<p>A short code like <code>RLCH1-4OmU</code> that holds a whole pack and its career type. Copy it from the pack panel, paste it in Discord, and anyone can load the same pack with the Load box. Older <code>rlch:</code> codes still work.</p>`],
+['faq-submit','What does Verified mean on a submission?',`<p>Anyone can submit a GitHub link. It shows as Unverified until a site admin checks it. Once verified, if the repo has Addon Manager addons, they join the list, the pack builder and the one-click download within a minute.</p>`],
+['faq-discord','Why log in with Discord, and what do you store?',`<p>Login is only needed to endorse addons, so each person counts once. The site stores your Discord user ID, display name and avatar link, plus which addons you endorsed. It never sees your email, password, servers or messages. Log out any time from the top bar.</p>`],
+['faq-counts','How are downloads counted?',`<p>Each time an addon is downloaded or installed with this site's buttons, it counts once for that addon (a pack counts once for each addon in it). Downloads made directly on GitHub aren't counted here.</p>`],
+['faq-missing','An addon is missing or its info is wrong.',`<p>Use <a href="#submit">Submit an addon</a> to add a missing one. For wrong info, remember most details come from the author's <code>addon.json</code>, so the author can fix them in their next release; for anything else, tell TechTron on the RLCH Discord.</p>`],
+];
+function showFaq(hh){
+  $('view').innerHTML=`<div class="wrap faq"><h1>FAQ</h1><p class="lede">Quick answers about the list, installing packs, and how the site works.</p>
+  <ul class="toc">${FAQ.map(([id,q])=>`<li><a href="#${id}">${esc(q)}</a></li>`).join('')}</ul>
+  ${FAQ.map(([id,q,a])=>`<section id="${id}"><h2>${esc(q)}</h2>${a}</section>`).join('')}</div>`;
+  openView('FAQ');
+  if(hh!=='faq'&&$(hh))$(hh).scrollIntoView();
+}
 function showMissing(){$('view').innerHTML='<div class="wrap"><h1>Not found</h1><p class="lede">That page doesn\'t exist. <a href="#list">Browse all addons</a>.</p></div>';openView('Not found')}
 function openView(t){$('view').hidden=false;document.body.classList.add('paged');document.title=t+' · RLCH Addons';scrollTo(0,0)}
 function closeView(){if(!document.body.classList.contains('paged'))return;$('view').hidden=true;$('view').innerHTML='';document.body.classList.remove('paged');document.title='RLCH Addon Compatibility'}
@@ -791,6 +837,7 @@ function route(){
   if(hh.startsWith('mod-'))return showMod(hh.slice(4));
   if(hh.startsWith('author-'))return showAuthor(hh.slice(7));
   if(hh==='authors')return showAuthors();
+  if(hh==='faq'||hh.startsWith('faq-'))return showFaq(hh);
   const was=document.body.classList.contains('paged');closeView();
   if(hh==='login-failed'){$('who').insertAdjacentHTML('afterbegin','<span class="toast">Discord login didn\'t finish. Try again.</span>');history.replaceState(null,'',location.pathname);return}
   adminView();
@@ -815,15 +862,56 @@ function paintWho(){
   else w.innerHTML=ST.login?`<a class="pbtn discord" href="/auth/login?back=${encodeURIComponent(location.hash)}">Log in with Discord</a>`:'';
   if($('logout'))$('logout').onclick=async()=>{await fetch('/auth/logout',{method:'POST'}).catch(()=>{});ST.user=null;ST.endorsed=new Set();ST.admin=false;sub.admin=false;paintWho();rs();route()};
 }
+// ---------- synced addon data (/api/catalog): every addon.json, re-read from GitHub at least daily ----------
+const verOf=(ref)=>{const m=/(\d+(?:\.\d+)+)/.exec(ref||'');return m?m[1]:''};
+function applyCatalog(cat){
+  if(!cat||!Array.isArray(cat.addons)||!cat.addons.length)return;
+  const srcs=Object.fromEntries((cat.sources||[]).map(s=>[s.key,s]));
+  const live=cat.addons.filter(x=>!x.removed&&srcs[x.source]);
+  const perSrc={};live.filter(x=>!x.data.hidden).forEach(x=>{perSrc[x.source]=(perSrc[x.source]||0)+1});
+  (cat.sources||[]).forEach(s=>{CAT.type[s.key]=s.type;CAT.label[s.key]=s.label||s.key;if(s.dev&&!AUTH[s.dev])AUTH[s.dev]=s.repo.split('/')[0]});
+  // pack-code slots: ids the hand-written list doesn't have go after it, in the order the server first saw them
+  cat.addons.filter(x=>!x.data.hidden&&!ORDER.includes(x.id)).sort((p,q)=>p.seq-q.seq).forEach(x=>ORDER.push(x.id));
+  const car=c=>{const m=c.includes('manager'),p=c.includes('player');return m&&!p?'m':p&&!m?'p':'mp'};
+  for(const x of live){
+    const s=srcs[x.source],d=x.data;CAT.src[x.id]=x.source;
+    if(d.hidden){if(!HID.includes(x.id))HID.push(x.id);LIB[x.id]=/shared|librar/i.test(d.name)?d.name:d.name+' (shared)';continue}
+    const v=(perSrc[x.source]===1&&verOf(s.ref))||d.version,g=(/beta\.?(\d+)/i.exec(d.game)||[])[1];
+    let a=byId[x.id];
+    if(!a){a={n:d.name,id:x.id,dev:s.dev||s.repo.split('/')[0],k:'native',s:s.status||'community',url:'https://github.com/'+s.repo+(s.type==='release-source'?'':'/releases'),d:d.description||'',note:'',auto:true};A.push(a)}
+    Object.assign(a,{v:v||a.v||'',g:g||a.g||'',c:car(d.careers),req:d.requires,con:d.conflicts,readme:d.readme||a.readme||null,synced:s.synced_at});
+  }
+  // addons that left the author's latest release drop off the list (their pack-code slot is kept)
+  // (also addons on the hand-written list whose source synced fine but no longer has them)
+  const liveIds=new Set(live.map(x=>x.id));
+  for(let i=A.length-1;i>=0;i--){const a=A[i];if(!inside(a)||liveIds.has(a.id))continue;const s=srcs[CAT.src[a.id]||srcOf(a.id)];if(s&&s.ok)A.splice(i,1)}
+  Object.keys(byId).forEach(k=>delete byId[k]);A.forEach((a,i)=>{a.i=i;if(a.id)byId[a.id]=a});
+  if(!packTouched&&savedP.length)bs.p=savedP.filter(id=>byId[id]);else bs.p=bs.p.filter(id=>byId[id]);
+  const times=(cat.sources||[]).filter(s=>s.synced_at&&s.ok).map(s=>s.synced_at).sort();
+  CAT.synced=times[0]||null;
+  if($('syncInfo'))$('syncInfo').textContent=CAT.synced?`Every source was re-read from GitHub at least once since ${new Date(CAT.synced).toLocaleString()}.`:'';
+  buildPairs();paintBug();paintDevs();$('fd').value=st.d;rp();rb();draw();
+}
 async function loadLive(){
-  try{const [s,m]=await Promise.all([fetch('/api/stats',{cache:'no-store'}),fetch('/api/me',{cache:'no-store'})]);
+  try{const [s,m,c]=await Promise.all([fetch('/api/stats',{cache:'no-store'}),fetch('/api/me',{cache:'no-store'}),fetch('/api/catalog',{cache:'no-store'})]);
     if(!s.ok||!m.ok)throw new Error('offline');const sj=await s.json(),mj=await m.json();
+    if(c.ok){try{applyCatalog(await c.json())}catch(e){console.warn('catalog',e)}}
     ST.live=true;Object.assign(ST.s,sj.stats||{});ST.user=mj.user;ST.endorsed=new Set(mj.endorsed||[]);ST.login=!!mj.login;ST.admin=!!mj.admin;
     if(ST.admin){sub.admin=true;rs()}
     if(ST.user&&!$('sBy').value)$('sBy').placeholder=ST.user.name;
   }catch(e){ST.live=false}
   paintWho();paintCounts();if(st.s)draw();
 }
+$('syncGo').addEventListener('click',async()=>{
+  const b=$('syncGo'),m=$('syncMsg');b.disabled=true;
+  try{const post=async body=>{const r=await fetch('/api/sync',{method:'POST',headers:{'content-type':'application/json',authorization:'Bearer '+sub.key},body:JSON.stringify(body)}),j=await r.json();if(!r.ok)throw new Error(j.error||r.status);return j};
+    const {keys}=await post({}),bad=[];
+    for(let i=0;i<keys.length;i++){m.textContent=`Syncing ${i+1} of ${keys.length}: ${lbl(keys[i])}…`;const r=await post({key:keys[i]});if(!r.ok)bad.push(lbl(keys[i])+' ('+r.error+')')}
+    const c=await fetch('/api/catalog',{cache:'no-store'});if(c.ok)applyCatalog(await c.json());
+    m.textContent=bad.length?`Done, but these failed: ${bad.join('; ')}.`:`Synced all ${keys.length} sources.`;
+  }catch(e){m.textContent='Sync stopped: '+e.message}
+  finally{b.disabled=false}
+});
 addEventListener('hashchange',route);
 loadSubs().then(()=>{route();return loadLive()}).then(()=>{if(location.hash.startsWith('#mod-'))route()});
 

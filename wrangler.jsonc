@@ -10,5 +10,9 @@
   // No id needed: Wrangler creates the database on the first deploy, and the Worker creates its tables.
   "d1_databases": [
     { "binding": "DB", "database_name": "rlch-addons-db" }
-  ]
+  ],
+  // Every 30 minutes, sync the addon.json files of the source synced longest ago (each source daily or better).
+  "triggers": {
+    "crons": ["*/30 * * * *"]
+  }
 }

@@ -13,12 +13,26 @@ builder with one-click download, and addon submissions. Live at https://rlch-man
   - `/auth/login`, `/auth/callback`, `/auth/logout`: Discord login (identify scope only).
   - `/api/stats`, `/api/stats/download`, `/api/endorse`, `/api/me`: counts, endorsements, who's logged in.
   - `/api/submissions...`: GitHub link submissions, Unverified until an admin verifies them.
+  - `/api/catalog`, `/api/sync`: the synced addon.json data, and the admin "sync now".
 - `wrangler.jsonc`: ties it together. The Worker name must match the Cloudflare dashboard name.
 - Data lives in a D1 database bound as `DB`. Wrangler creates it on the first deploy and the Worker
   creates its tables on first use. If the build log says it couldn't create it, make one in Cloudflare
   (Storage & Databases > D1 > Create, name `rlch-addons-db`) and add `"database_id": "<its id>"` next
   to `"database_name"` in `wrangler.jsonc`.
 - Addon files are never stored here. READMEs and version notes load from GitHub in the visitor's browser.
+
+## Daily sync
+
+A scheduled job (every 30 minutes, see `triggers` in `wrangler.jsonc`) syncs the source that was synced
+longest ago, so every source is re-read several times a day. A sync downloads the source's latest zip (the
+same one the pack builder uses), reads every `addon.json` in it and stores them in the `catalog` table.
+The page then takes versions, game versions, careers, requirements and clashes from there.
+
+- New addons in a listed repo appear on their own; addons the author removes drop off.
+- Verifying a submission makes its repo a source and syncs it right away; unverifying removes it.
+- A release with no `addon.json` at all counts as a failed sync and changes nothing (it retries in 2 hours).
+- Admins can force it: "Sync addon data now" under the submissions.
+- Free-plan limits: each run handles one source, well under the 50-request and CPU limits.
 
 ## Setup (one time)
 
@@ -40,11 +54,13 @@ when you deploy; plain-text variables added in the dashboard can be wiped by a d
 ## Updating the list
 
 - Addon data is the `A` array near the bottom of `public/index.html`.
-- New addon: add its row to `A`, and add its id to the **end** of `ORDER`. Never reorder or remove
-  `ORDER` entries: pack codes depend on their positions.
-- New repo: add a source to `SOURCES` in `src/worker.js`, map the addon to it in `SRCID` (or `srcOf`),
-  and add the author's GitHub name to `AUTH` in `public/index.html`.
-- Verified submissions are not added to the list automatically; add them when you're ready.
+- Most of it updates itself (see Daily sync). The hand-written `A` array in `public/index.html` only
+  supplies descriptions and names for the addons that were listed at the start; synced data overrides
+  their versions, requirements and clashes.
+- `ORDER` is frozen: don't edit it. New addons get pack-code slots after it automatically, in the order the
+  server first saw them (the `seq` column), so existing codes keep working.
+- New repo you want listed without a submission: add it to `SOURCES` in `src/worker.js` with its `dev`,
+  `status` and `label`, and the author's GitHub name to `AUTH` in `public/index.html`.
 - Push to `main` and Cloudflare deploys it.
 
 Addon out of date or missing? Submit it on the site, or open an issue or pull request.

@@ -185,6 +185,8 @@ body.paged>header.band,body.paged>main{display:none}
 .mside dt{color:var(--mute)}
 .mside dd{margin:0}
 .mside ul{margin:0;padding-left:18px;font-size:14px}
+#mEdit{display:flex;flex-direction:column;gap:4px}
+#mEdit select,#mEdit textarea{width:100%;font:15px/1.4 Saira,sans-serif;margin:0 0 6px}
 .md{border:1px solid var(--line);border-radius:12px;padding:16px 20px;overflow-x:auto}
 .md img{max-width:100%;height:auto;border-radius:8px}
 .md h1,.md h2,.md h3{font-family:Saira,sans-serif;line-height:1.2;margin:1.2em 0 .4em}
@@ -431,7 +433,7 @@ const A=[
 ['Modifier (all-in-one .exe)','ext-modifier','Filiphi','0.14','36','mp','standalone','approved','https://github.com/FilstaNet/carrer-mod-modifier/releases','Every Modifier feature in one launcher: leagues, facilities, hosting, academy, tournaments, sponsors, music bar.',[],[],'Also split into 21 Addon Manager addons (the Modifier rows above). Use one or the other: Filiphi says not to start the .exe on the Addon Manager\'s copy.'],
 ['RL Career Pro Presets','ext-propresets','Matiyo (Managone)','1.0','','mp','ported','approved','https://github.com/Managone/RLCareerProPresets','Every bot uses one of its pro\'s real presets, from ~78,000 pro replays.',[],[],'Its installer patches the normal game. Inside the manager, use “Pro presets” in Milan\'s pack.'],
 ['RL Career+','ext-careerplus','Jinxy','1.2.1','35/36','mp','standalone','approved','https://github.com/jinxy6/RL-Career-Plus','Pro Life hub, chemistry, staff rework, cross-region transfers, crowd audio, Italian.',[],[],'Own launcher that finds the normal install. Its title pick is ported into Milan\'s pack.'],
-['RLCareer Overhaul','ext-overhaul','Ettyg99','0.10.57','35/36','m','standalone','pending','https://github.com/ettygdev/RLCareer-Overhaul','Bot behaviour, broadcast HUD, garage and cosmetics, coaching, equipment, timeouts.',[],[],'Own launcher beside RL Career Hub.exe. Player Career untested by its author.'],
+['RLCareer Overhaul','ext-overhaul','Ettyg99','0.11.16','35/36','mp','standalone','approved','https://github.com/ettygdev/RLCareer-Overhaul','Bot behaviour, broadcast HUD, garage and cosmetics, coaching, equipment, timeouts.',[],[],'Own launcher beside RL Career Hub.exe. Built for Manager Career; Player Career works but is only partly tested, per its author.'],
 ['RL Career Casters','ext-casters','adpulsipher','2.6.1','','mp','separate','approved','https://github.com/adpulsipher/rl-casters-engine','Live broadcast-style commentary from Rocket League\'s Stats API, with voice packs.',[],[],'Commentary works in any match. Season context reads the normal game\'s saves, not the manager\'s copy.'],
 ['RL Bots Online','ext-bots','zekromrl123-art','2 Dec build','','','separate','approved','https://github.com/zekromrl123-art/rl-bots-online','Online series with friends and bots over RLBot: servers, ranked, tournaments, challenges.',[],[],'Standalone app with its own matches. Beta, Europe only for now.']
 ].map(a=>({n:a[0],id:a[1],dev:a[2],v:a[3],g:a[4],c:a[5],k:a[6],s:a[7],url:a[8],d:a[9],req:a[10]||[],con:a[11]||[],note:a[12]||''}));
@@ -774,6 +776,13 @@ function showMod(id){
     ${rq.length?`<div class="panel"><h3>Needs</h3><ul>${rq.map(x=>'<li>'+link(x)+'</li>').join('')}</ul></div>`:''}
     ${cl.length?`<div class="panel"><h3>Can't be in the same save as</h3><ul>${cl.map(x=>'<li>'+link(x)+'</li>').join('')}</ul></div>`:''}
     <div class="panel"><h3>Versions</h3><div id="mRel"><p class="pm">Loading releases…</p></div></div>
+    ${ST.admin||sub.admin?`<form class="panel" id="mEdit"><h3>Edit (admins only)</h3>
+      <label class="pm" for="eS">Review status</label><select id="eS">${Object.entries(RV).map(([k,v])=>`<option value="${k}"${a.s===k?' selected':''}>${esc(v)}</option>`).join('')}</select>
+      <label class="pm" for="eC">Careers</label><select id="eC">${[['mp','Manager & player'],['m','Manager'],['p','Player']].map(([k,v])=>`<option value="${k}"${a.c===k?' selected':''}>${v}</option>`).join('')}</select>
+      <label class="pm" for="eD">Description</label><textarea id="eD" rows="3">${esc(a.d)}</textarea>
+      <label class="pm" for="eN">Note</label><textarea id="eN" rows="2">${esc(a.note||'')}</textarea>
+      <div class="row" style="margin-top:8px"><button type="submit" class="pbtn go">Save</button>${a.edited?'<button type="button" class="pbtn" id="eR">Undo my edits</button>':''}</div>
+      <p class="pm" id="eMsg">${a.edited?'This addon has admin edits.':'Changes show for everyone right away.'}</p></form>`:''}
   </aside></div></div>`;
   openView(a.n);
   const mui={m:'mMsg',b:'mBar',bi:'mBarI',btn:['mZip','mDir']};
@@ -781,6 +790,8 @@ function showMod(id){
   if($('mDir'))$('mDir').onclick=()=>build('dir',[a.id],mui);
   $('mAdd').onclick=()=>{toggle(a.id);$('mAdd').setAttribute('aria-pressed',has(a.id));$('mAdd').textContent=has(a.id)?'In your pack':'Add to pack'};
   if($('mEnd'))$('mEnd').onclick=()=>endorse(a.id);
+  if($('mEdit'))$('mEdit').onsubmit=e=>{e.preventDefault();saveEdit(a.id,{status:$('eS').value,careers:$('eC').value,description:$('eD').value,note:$('eN').value})};
+  if($('eR'))$('eR').onclick=()=>saveEdit(a.id,{reset:true});
   loadReadme(a);loadReleases(a);
 }
 const devStats=d=>{const l=A.filter(a=>a.dev===d);return {l,dl:l.reduce((s,a)=>s+so(a.id).d,0),en:l.reduce((s,a)=>s+so(a.id).e,0)}};
@@ -848,6 +859,14 @@ function paintCounts(){
   const hh=location.hash.slice(1);
   if(hh.startsWith('mod-')&&byId[hh.slice(4)]){const s=so(hh.slice(4));if($('mD'))$('mD').textContent=fmt(s.d);if($('mE'))$('mE').textContent=fmt(s.e)}
 }
+async function saveEdit(id,body){
+  $('eMsg').textContent='Saving…';
+  try{const r=await fetch('/api/override',{method:'POST',headers:{'content-type':'application/json',authorization:'Bearer '+sub.key},body:JSON.stringify({id,...body})}),j=await r.json();
+    if(!r.ok)throw new Error(j.error||r.status);
+    if(j.override)OV[id]=j.override;else delete OV[id];
+    applyOverrides();buildPairs();paintBug();rp();rb();draw();showMod(id);$('eMsg').textContent='Saved.';
+  }catch(e){$('eMsg').textContent='Not saved: '+e.message}
+}
 async function endorse(id){
   const on=!ST.endorsed.has(id),b=$('mEnd');if(b)b.disabled=true;
   try{const r=await fetch('/api/endorse',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({id,on})}),j=await r.json();if(!r.ok)throw new Error(j.error||r.status);
@@ -865,8 +884,12 @@ function paintWho(){
 // ---------- synced addon data (/api/catalog): every addon.json, re-read from GitHub at least daily ----------
 const verOf=(ref)=>{const m=/(\d+(?:\.\d+)+)/.exec(ref||'');return m?m[1]:''};
 function applyCatalog(cat){
-  if(!cat||!Array.isArray(cat.addons)||!cat.addons.length)return;
+  if(!cat||!Array.isArray(cat.addons))return;
   const srcs=Object.fromEntries((cat.sources||[]).map(s=>[s.key,s]));
+  // outside tools: version from their latest GitHub release
+  A.filter(a=>!inside(a)&&srcs[a.id]&&srcs[a.id].ok&&srcs[a.id].ref).forEach(a=>{a.v=verOf(srcs[a.id].ref)||srcs[a.id].ref;a.synced=srcs[a.id].synced_at});
+  OV=cat.overrides||{};
+  if(!cat.addons.length){applyOverrides();buildPairs();paintBug();rp();rb();draw();return}
   const live=cat.addons.filter(x=>!x.removed&&srcs[x.source]);
   const perSrc={};live.filter(x=>!x.data.hidden).forEach(x=>{perSrc[x.source]=(perSrc[x.source]||0)+1});
   (cat.sources||[]).forEach(s=>{CAT.type[s.key]=s.type;CAT.label[s.key]=s.label||s.key;if(s.dev&&!AUTH[s.dev])AUTH[s.dev]=s.repo.split('/')[0]});
@@ -880,6 +903,7 @@ function applyCatalog(cat){
     let a=byId[x.id];
     if(!a){a={n:d.name,id:x.id,dev:s.dev||s.repo.split('/')[0],k:'native',s:s.status||'community',url:'https://github.com/'+s.repo+(s.type==='release-source'?'':'/releases'),d:d.description||'',note:'',auto:true};A.push(a)}
     Object.assign(a,{v:v||a.v||'',g:g||a.g||'',c:car(d.careers),req:d.requires,con:d.conflicts,readme:d.readme||a.readme||null,synced:s.synced_at});
+    if(BASE[a.id])BASE[a.id].c=a.c;
   }
   // addons that left the author's latest release drop off the list (their pack-code slot is kept)
   // (also addons on the hand-written list whose source synced fine but no longer has them)
@@ -890,14 +914,25 @@ function applyCatalog(cat){
   const times=(cat.sources||[]).filter(s=>s.synced_at&&s.ok).map(s=>s.synced_at).sort();
   CAT.synced=times[0]||null;
   if($('syncInfo'))$('syncInfo').textContent=CAT.synced?`Every source was re-read from GitHub at least once since ${new Date(CAT.synced).toLocaleString()}.`:'';
+  applyOverrides();
   buildPairs();paintBug();paintDevs();$('fd').value=st.d;rp();rb();draw();
+}
+// admin edits (review status, careers, description, note) sit on top of the list and the synced data
+let OV={};
+const BASE={};
+function applyOverrides(){
+  for(const a of A){
+    if(!BASE[a.id])BASE[a.id]={s:a.s,c:a.c,d:a.d,note:a.note};
+    const o=OV[a.id]||{},b=BASE[a.id];
+    a.s=o.status||b.s;a.c=o.careers||b.c;a.d=o.description||b.d;a.note=o.note!=null?o.note:b.note;a.edited=!!OV[a.id];
+  }
 }
 async function loadLive(){
   try{const [s,m,c]=await Promise.all([fetch('/api/stats',{cache:'no-store'}),fetch('/api/me',{cache:'no-store'}),fetch('/api/catalog',{cache:'no-store'})]);
     if(!s.ok||!m.ok)throw new Error('offline');const sj=await s.json(),mj=await m.json();
     if(c.ok){try{applyCatalog(await c.json())}catch(e){console.warn('catalog',e)}}
     ST.live=true;Object.assign(ST.s,sj.stats||{});ST.user=mj.user;ST.endorsed=new Set(mj.endorsed||[]);ST.login=!!mj.login;ST.admin=!!mj.admin;
-    if(ST.admin){sub.admin=true;rs()}
+    if(ST.admin){sub.admin=true;rs()}else if(sub.key)await checkAdmin();
     if(ST.user&&!$('sBy').value)$('sBy').placeholder=ST.user.name;
   }catch(e){ST.live=false}
   paintWho();paintCounts();if(st.s)draw();

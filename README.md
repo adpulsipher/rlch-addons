@@ -32,6 +32,15 @@ The page then takes versions, game versions, careers, requirements and clashes f
 - Verifying a submission makes its repo a source and syncs it right away; unverifying removes it.
 - A release with no `addon.json` at all counts as a failed sync and changes nothing (it retries in 2 hours).
 - Admins can force it: "Sync addon data now" under the submissions.
+- Outside tools (own launcher or app) have no addon.json; only their latest release tag is synced, for the
+  version shown.
+
+## Admin edits
+
+Things GitHub can't tell us (review status, careers for outside tools, a better description, a note) are
+edited on the addon's own page: logged-in admins see an "Edit (admins only)" box. Edits are stored in the
+`overrides` table, show for everyone right away, sit on top of the hand-written and synced data, and
+"Undo my edits" removes them.
 - Free-plan limits: each run handles one source, well under the 50-request and CPU limits.
 
 ## Setup (one time)

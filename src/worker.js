@@ -20,6 +20,13 @@ const SOURCES = {
   kikubay:       { repo: 'Kikubay/RLC-MyAddon', type: 'release-asset', match: /\.zip$/i, dev: 'Kikubay', status: 'pending', label: 'Kikubay MyAddons' },
   'billy-staff': { repo: 'billyjackson7/youth-academy-staff-rework', type: 'repo-file', match: /^staff-rework.*\.zip$/i, dev: 'Billy', status: 'community', label: 'Staff Rework' },
   'billy-youth': { repo: 'billyjackson7/youth-academy-staff-rework', type: 'repo-file', match: /^youth-academy.*\.zip$/i, dev: 'Billy', status: 'community', label: 'Youth Academy' },
+  // Outside tools (own launcher or app): only their latest release tag is synced, for the version shown.
+  'ext-modifier':   { repo: 'FilstaNet/carrer-mod-modifier', type: 'release-tag', dev: 'Filiphi', label: 'Modifier (.exe)' },
+  'ext-propresets': { repo: 'Managone/RLCareerProPresets', type: 'release-tag', dev: 'Matiyo (Managone)', label: 'RL Career Pro Presets' },
+  'ext-careerplus': { repo: 'jinxy6/RL-Career-Plus', type: 'release-tag', dev: 'Jinxy', label: 'RL Career+' },
+  'ext-overhaul':   { repo: 'ettygdev/RLCareer-Overhaul', type: 'release-tag', dev: 'Ettyg99', label: 'RLCareer Overhaul' },
+  'ext-casters':    { repo: 'adpulsipher/rl-casters-engine', type: 'release-tag', dev: 'adpulsipher', label: 'RL Career Casters' },
+  'ext-bots':       { repo: 'zekromrl123-art/rl-bots-online', type: 'release-tag', dev: 'zekromrl123-art', label: 'RL Bots Online' },
 };
 
 const UA = 'rlch-manager.online';
@@ -74,6 +81,8 @@ const SCHEMA = [
   'CREATE TABLE IF NOT EXISTS submissions (id TEXT PRIMARY KEY, status TEXT NOT NULL, at TEXT NOT NULL, data TEXT NOT NULL)',
   'CREATE TABLE IF NOT EXISTS sources (key TEXT PRIMARY KEY, repo TEXT NOT NULL, type TEXT NOT NULL, match TEXT, label TEXT, dev TEXT, status TEXT, ref TEXT, synced_at TEXT, ok INTEGER, msg TEXT)',
   'CREATE TABLE IF NOT EXISTS catalog (id TEXT PRIMARY KEY, source TEXT NOT NULL, seq INTEGER NOT NULL, removed INTEGER NOT NULL DEFAULT 0, data TEXT NOT NULL, first_seen TEXT, updated TEXT)',
+  // Admin edits from addon pages (review status, careers, description, note). They sit on top of everything else.
+  'CREATE TABLE IF NOT EXISTS overrides (id TEXT PRIMARY KEY, data TEXT NOT NULL, by TEXT, at TEXT NOT NULL)',
 ];
 let ready = null;
 const db = (env) => ready || (ready = env.DB.batch(SCHEMA.map((s) => env.DB.prepare(s))).then(() => env.DB, (e) => { ready = null; throw e; }));
@@ -220,7 +229,7 @@ function cleanManifest(j, extra) {
 async function seedSources(d) {
   await d.batch(Object.entries(SOURCES).map(([key, s]) => d.prepare(
     'INSERT INTO sources (key, repo, type, match, label, dev, status) VALUES (?, ?, ?, ?, ?, ?, ?) ON CONFLICT(key) DO UPDATE SET repo = excluded.repo, type = excluded.type, match = excluded.match, label = excluded.label, dev = excluded.dev, status = excluded.status'
-  ).bind(key, s.repo, s.type, s.match ? s.match.source : null, s.label, s.dev, s.status)));
+  ).bind(key, s.repo, s.type, s.match ? s.match.source : null, s.label || null, s.dev || null, s.status || null)));
 }
 async function getSource(env, key) {
   if (SOURCES[key]) return SOURCES[key];
@@ -234,6 +243,11 @@ async function syncSource(env, key) {
   const src = await getSource(env, key);
   if (!src) throw new Error('Unknown source ' + key);
   try {
+    if (src.type === 'release-tag') {
+      const rel = await gh(`/repos/${src.repo}/releases/latest`, env);
+      await d.prepare('UPDATE sources SET ref = ?, synced_at = ?, ok = 1, msg = ? WHERE key = ?').bind(rel.tag_name, now, 'latest release', key).run();
+      return { key, ok: true, version: rel.tag_name };
+    }
     const { url, version } = await locate(src, env);
     const r = await fetch(url, { headers: { 'User-Agent': UA }, redirect: 'follow' });
     if (!r.ok) throw new Error(`download answered ${r.status}`);
@@ -332,7 +346,25 @@ async function api(request, env, url) {
     await seedSources(d);
     const sources = (await d.prepare('SELECT key, repo, type, label, dev, status, ref, synced_at, ok, msg FROM sources').all()).results;
     const addons = (await d.prepare('SELECT id, source, seq, removed, data, first_seen, updated FROM catalog ORDER BY seq').all()).results.map((r) => ({ ...r, data: JSON.parse(r.data) }));
-    return json({ sources, addons });
+    const overrides = Object.fromEntries((await d.prepare('SELECT id, data FROM overrides').all()).results.map((r) => [r.id, JSON.parse(r.data)]));
+    return json({ sources, addons, overrides });
+  }
+  if (path === '/api/override' && method === 'POST') {
+    const user = await currentUser(request, env);
+    if (!(await isAdmin(request, env, user))) return json({ error: 'Only an admin can do that.' }, 401);
+    const body = await request.json().catch(() => ({}));
+    const id = String(body.id || '');
+    if (!ADDON_ID.test(id)) return json({ error: 'Unknown addon.' }, 400);
+    if (body.reset) { await d.prepare('DELETE FROM overrides WHERE id = ?').bind(id).run(); return json({ id, override: null }); }
+    const o = {};
+    if (['approved', 'pending', 'community', 'verified'].includes(body.status)) o.status = body.status;
+    if (['m', 'p', 'mp'].includes(body.careers)) o.careers = body.careers;
+    if (typeof body.description === 'string' && body.description.trim()) o.description = body.description.trim().slice(0, 600);
+    if (typeof body.note === 'string') o.note = body.note.trim().slice(0, 400);
+    if (!Object.keys(o).length) return json({ error: 'Nothing to change.' }, 400);
+    await d.prepare('INSERT INTO overrides (id, data, by, at) VALUES (?, ?, ?, ?) ON CONFLICT(id) DO UPDATE SET data = excluded.data, by = excluded.by, at = excluded.at')
+      .bind(id, JSON.stringify(o), user ? user.name : 'admin key', new Date().toISOString()).run();
+    return json({ id, override: o });
   }
   if (path === '/api/sync' && method === 'POST') {
     if (!(await isAdmin(request, env))) return json({ error: 'Only an admin can do that.' }, 401);

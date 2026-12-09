@@ -43,6 +43,23 @@ must match; if nothing has them all, the closest matches show. Tags come from `T
 are guessed from the description (`TAGWORDS`) for addons that arrive through the sync; admins can change
 any addon's tags in its Edit box. Tag lists live at `#tag-<name>`.
 
+## Install in game (RLCH Pack Installer)
+
+`installer/rlch-installer/` is a small hidden Addon Manager addon (also served as `public/rlch-installer.zip`).
+Its `main.js` runs when the Addon Manager starts and listens on `127.0.0.1:47811` (this PC only). The site's
+"Install in game" buttons send it the addons to install; it answers only rlch-manager.online, always shows a
+confirm popup in the Addon Manager, downloads only through `/api/zip/<source>`, writes only addon folders
+(with path checks) into the addons folder, then offers to restart. Works from any browser, Firefox and Zen
+included. After changing `installer/rlch-installer/`, rebuild `public/rlch-installer.zip` (folder at the
+zip's root) and bump its version.
+
+## Published packs
+
+Logged-in players publish their pack-builder pack with a title and description (`packs` table); anyone can
+open `#pack-<id>`, see a clash check and install it, and logged-in players vote "Works for me" or "Has
+problems" with an optional note (`pack_votes`, one per person). Authors and admins can edit or delete a pack.
+`#packs` lists them, sorted by most "works".
+
 ## Admin edits
 
 Things GitHub can't tell us (review status, careers for outside tools, a better description, a note) are

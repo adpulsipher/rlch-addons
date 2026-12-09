@@ -234,6 +234,18 @@ mark{background:color-mix(in srgb,var(--orange) 35%,transparent);color:inherit;b
 .etags{border:0;padding:0;margin:4px 0;display:grid;grid-template-columns:1fr 1fr;gap:2px 8px;font-size:13px}
 .etags label{display:flex;gap:6px;align-items:center}
 .etags input{width:16px;height:16px;min-height:0}
+.pubform{display:flex;flex-direction:column;gap:4px}
+.pubform input,.pubform textarea,#pEdit input,#pEdit textarea,#vN{width:100%;font:15px/1.4 Saira,sans-serif;margin:0 0 6px}
+.pubform textarea,#pEdit textarea,#vN{min-height:72px;padding:8px 10px}
+#pubBox{border-top:1px solid var(--line);padding-top:14px}
+#pubBox h3{margin:0 0 6px}
+.pdesc{white-space:pre-wrap;font-size:16px}
+.pcard .sl.good,.vote .good{color:var(--blueT);font-weight:600}
+.pcard .sl.bad,.vote .bad{color:var(--orangeT);font-weight:600}
+.vote{border-top:1px solid var(--line);padding:8px 0;font-size:14px}
+.vote p{margin:4px 0 0}
+.pchk{display:flex;flex-direction:column;gap:6px}
+#pEdit{display:flex;flex-direction:column;gap:4px}
 .toast{background:var(--osoft);border:1px solid var(--orange);border-radius:8px;padding:6px 10px}
 @media(max-width:800px){.mhead,.mcols{grid-template-columns:minmax(0,1fr)}.ahead{flex-direction:column;align-items:start}.av{width:72px;height:72px}}
 @media(max-width:900px){.build{grid-template-columns:minmax(0,1fr)}.pack{position:static}.sum{display:flex;position:sticky;top:0;z-index:2}}
@@ -244,7 +256,7 @@ mark{background:color-mix(in srgb,var(--orange) 35%,transparent);color:inherit;b
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
 <body>
-<div class="topbar"><div class="tb"><a class="brand" href="#">RLCH Addons</a><nav class="tnav" aria-label="Site"><a href="#list">Browse</a><a href="#authors">Authors</a><a href="#build">Build a pack</a><a href="#search">Search</a><a href="#submit">Submit</a><a href="#faq">FAQ</a></nav><span id="who"></span></div></div>
+<div class="topbar"><div class="tb"><a class="brand" href="#">RLCH Addons</a><nav class="tnav" aria-label="Site"><a href="#list">Browse</a><a href="#authors">Authors</a><a href="#build">Build a pack</a><a href="#packs">Packs</a><a href="#search">Search</a><a href="#submit">Submit</a><a href="#faq">FAQ</a></nav><span id="who"></span></div></div>
 <section id="view" class="band" hidden aria-live="polite"></section>
 <header class="band"><div class="wrap">
   <div class="top">
@@ -291,11 +303,15 @@ mark{background:color-mix(in srgb,var(--orange) 35%,transparent);color:inherit;b
       <div class="pb">
         <div id="pWarn"></div>
         <div id="getBox"><h3>Get the files</h3>
-          <div class="row"><button type="button" class="pbtn go" id="dlZip">Download pack (.zip)</button><button type="button" class="pbtn" id="instDir" hidden>Install into addons folder</button></div>
+          <div class="row"><button type="button" class="pbtn go" id="inGame">Install in game</button><button type="button" class="pbtn" id="dlZip">Download pack (.zip)</button><button type="button" class="pbtn" id="instDir" hidden>Install into addons folder</button></div>
           <div class="bar" id="bar" hidden><i id="barI"></i></div>
-          <p class="pm" id="getMsg">One zip with exactly the addon folders you picked, fetched from each author's own GitHub. Outside tools aren't included.</p>
+          <p class="pm" id="getMsg">One zip with exactly the addon folders you picked, fetched from each author's own GitHub. <b>Install in game</b> puts them straight into the Addon Manager from any browser (needs the free <a href="#faq-installer">RLCH Pack Installer</a>). Outside tools aren't included.</p>
         </div>
         <div><h3>Install</h3><ol class="steps" id="pSteps"></ol></div>
+        <div id="pubBox" hidden><h3>Share it</h3>
+          <p class="pm" id="pubLead">Publish this pack with a title and description so others can find it, install it and say whether it works.</p>
+          <form id="pubForm" class="pubform"><label for="pubT" class="pm">Title</label><input id="pubT" maxlength="80" placeholder="Realistic manager career"><label for="pubD" class="pm">Description</label><textarea id="pubD" rows="4" maxlength="2000" placeholder="What the pack is for, how it plays, anything to know before installing."></textarea><div class="row"><button type="submit" class="pbtn go" id="pubGo">Publish pack</button></div></form>
+          <p class="pm" id="pubMsg"></p></div>
         <div class="row"><button type="button" class="pbtn" id="cpList">Copy list for Discord</button><button type="button" class="pbtn" id="cpCode">Copy pack code</button><span id="cpMsg" class="pm"></span></div>
         <details id="outD"><summary>Show the text</summary><textarea id="out" readonly aria-label="Modpack list"></textarea></details>
         <div class="row"><label for="code" class="sr">Pack code</label><input id="code" placeholder="Paste a pack code, like RLCH1-3fK9a"><button type="button" class="pbtn" id="ldCode">Load</button></div>
@@ -596,7 +612,8 @@ function resolve(){const full=new Set(bs.p),by={};bs.p.forEach(id=>deps(id).forE
 // pack code: bit 0 = career (1 = player), bit i+1 = ORDER[i]; base62. ORDER is append-only so old codes keep working.
 const ORDER=['archives','better-betting','bot-cam','club-business','club-offers','duel-titles','ewc','facility-rent','media-warning','monthly-expenses','multi-world-champion','my-career','pro-presets','rlcs-1v1-2v2','scout-levels','start-budget','title-pick','training-coach','world-editor-autosub','car-presets','play-as-pro','menu-colors','sim-rest','first-touch-awards','records-book','staff-rework','youth-academy','auto-training','board-watch','ui-controller-nav','inbox-zero','keep-game-open','map-selector','mod-menu','team-kit-studio','ui-auto-fit','ext-modifier','ext-propresets','ext-careerplus','ext-overhaul','ext-casters','ext-bots','modifier','modifier-club','modifier-late','modifier-scrims','modifier-academy','modifier-deals','modifier-market','modifier-betting','modifier-social','modifier-player-talk','modifier-agency','modifier-matches','modifier-season','modifier-almanac','modifier-office','modifier-fastsim','modifier-tournaments','modifier-ceremonies','modifier-champions','modifier-music','modifier-overview'];
 const B62='0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz';
-const code=()=>{let n=bs.c==='p'?1n:0n;bs.p.forEach(id=>{const i=ORDER.indexOf(id);if(i>=0)n|=1n<<BigInt(i+1)});let s='';do{s=B62[Number(n%62n)]+s;n/=62n}while(n>0n);return 'RLCH1-'+s};
+const codeFor=(ids,c)=>{let n=c==='p'?1n:0n;ids.forEach(id=>{const i=ORDER.indexOf(id);if(i>=0)n|=1n<<BigInt(i+1)});let s='';do{s=B62[Number(n%62n)]+s;n/=62n}while(n>0n);return 'RLCH1-'+s};
+const code=()=>codeFor(bs.p,bs.c);
 const decode=txt=>{const t=txt.trim();const o=/^rlch:([mp]):(.*)$/i.exec(t);if(o)return {c:o[1].toLowerCase(),ids:o[2].split(',').map(s=>s.trim()).filter(Boolean)};
   const m=/^(?:RLCH1-)?([0-9A-Za-z]+)$/.exec(t);if(!m)return null;let n=0n;for(const ch of m[1])n=n*62n+BigInt(B62.indexOf(ch));
   return {c:(n&1n)?'p':'m',ids:ORDER.filter((id,i)=>(n>>BigInt(i+1))&1n)}};
@@ -681,7 +698,7 @@ const SRCL={modifier:'Modifier addons',milan:'RLCH-Addons-Milan','r1-car':'My Ca
 const ZB=new Set(['milan','r1-car','r1-pro','r1-colors','r1-sim','awards','records']); // GitHub source zips: the top folder is the repo, not an addon
 let JZ=null;
 const jszip=()=>JZ||(JZ=new Promise((ok,no)=>{if(window.JSZip)return ok(window.JSZip);const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js';s.onload=()=>ok(window.JSZip);s.onerror=()=>{JZ=null;no(new Error('the zip library did not load.'))};document.head.appendChild(s)}));
-const PACKUI={m:'getMsg',b:'bar',bi:'barI',btn:['dlZip','instDir']};let UI=PACKUI;
+const PACKUI={m:'getMsg',b:'bar',bi:'barI',btn:['inGame','dlZip','instDir']};let UI=PACKUI;
 const gmsg=t=>{$(UI.m).textContent=t};
 const bar=f=>{$(UI.b).hidden=f==null;$(UI.bi).style.width=Math.round((f||0)*100)+'%'};
 const MB=n=>(n/1048576).toFixed(1)+' MB';
@@ -726,7 +743,7 @@ async function build(mode,only,ui){
     if(mode==='zip'){
       const out=new JSZip();for(const a of list)for(const f of a.files)out.file(a.folder+'/'+f.path,await f.e.async('uint8array'));
       const blob=await out.generateAsync({type:'blob',compression:'DEFLATE'},m=>{gmsg(`Zipping… ${Math.round(m.percent)}%`);bar(m.percent/100)});
-      const u=URL.createObjectURL(blob),l=document.createElement('a');l.href=u;l.download=only?`${only[0]}-${(byId[only[0]]||{}).v||''}.zip`:`rlch-pack-${code().slice(6)}.zip`;document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),60000);
+      const u=URL.createObjectURL(blob),l=document.createElement('a');l.href=u;l.download=only&&only.length===1?`${only[0]}-${(byId[only[0]]||{}).v||''}.zip`:`rlch-pack-${(only?codeFor(only,bs.c):code()).slice(6)}.zip`;document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),60000);
       done=`Downloaded ${list.length===1?'1 addon folder':list.length+' addon folders'}. Open the zip, select all the folders and drag them into Documents\\RLC Hub Addon Manager\\addons, then restart the Addon Manager.`;
     }else{
       let n=0;
@@ -846,7 +863,7 @@ function showMod(id){
   <div class="mhead"><div><h1>${esc(a.n)}</h1><p class="lede">${esc(a.d)}</p>
     <div class="pills"><span class="pill p-${a.k}">${K[a.k]}</span><span class="rv ${a.s}">${RV[a.s]}</span></div>${tagLinks(a)}</div>
     <div class="mstats"><div><b id="mD">${fmt(so(a.id).d)}</b><span>downloads</span></div><div><b id="mE">${fmt(so(a.id).e)}</b><span>endorsements</span></div>${endorseBtn(a)}</div></div>
-  <div class="acts2">${nat?`<button type="button" class="pbtn go" id="mZip">Download (.zip)</button>${'showDirectoryPicker' in window?'<button type="button" class="pbtn" id="mDir">Install into addons folder</button>':''}`:''}<button type="button" class="pbtn" id="mAdd" aria-pressed="${has(a.id)}">${has(a.id)?'In your pack':'Add to pack'}</button><a class="pbtn" href="${esc(a.url.includes('/releases')?a.url:'https://github.com/'+gh)}">View on GitHub</a></div>
+  <div class="acts2">${nat?`<button type="button" class="pbtn go" id="mGame">Install in game</button><button type="button" class="pbtn" id="mZip">Download (.zip)</button>${'showDirectoryPicker' in window?'<button type="button" class="pbtn" id="mDir">Install into addons folder</button>':''}`:''}<button type="button" class="pbtn" id="mAdd" aria-pressed="${has(a.id)}">${has(a.id)?'In your pack':'Add to pack'}</button><a class="pbtn" href="${esc(a.url.includes('/releases')?a.url:'https://github.com/'+gh)}">View on GitHub</a></div>
   <div class="bar" id="mBar" hidden><i id="mBarI"></i></div><p class="pm" id="mMsg">${nat?(rq.length?'The download includes what it needs: '+esc(rq.map(nm).join(', '))+'.':'One addon folder, straight from the author\'s GitHub. Unzip it into Documents\\RLC Hub Addon Manager\\addons.'):esc((EXTRA[a.id]||{}).how||'')}</p>
   <div class="mcols"><article class="md" id="mRead"><p class="pm">Loading the README from GitHub…</p></article>
   <aside class="mside">
@@ -864,7 +881,8 @@ function showMod(id){
       <p class="pm" id="eMsg">${a.edited?'This addon has admin edits.':'Changes show for everyone right away.'}</p></form>`:''}
   </aside></div></div>`;
   openView(a.n);
-  const mui={m:'mMsg',b:'mBar',bi:'mBarI',btn:['mZip','mDir']};
+  const mui={m:'mMsg',b:'mBar',bi:'mBarI',btn:['mGame','mZip','mDir']};
+  if($('mGame'))$('mGame').onclick=()=>installInGame([a.id],mui);
   if($('mZip'))$('mZip').onclick=()=>build('zip',[a.id],mui);
   if($('mDir'))$('mDir').onclick=()=>build('dir',[a.id],mui);
   $('mAdd').onclick=()=>{toggle(a.id);$('mAdd').setAttribute('aria-pressed',has(a.id));$('mAdd').textContent=has(a.id)?'In your pack':'Add to pack'};
@@ -897,6 +915,10 @@ const FAQ=[
 <li>Downloads always pull the newest release, and each addon page loads its README and version notes live from GitHub.</li>
 <li>When a submitted repo gets verified, its addons join the list and the pack builder the same way.</li></ul>
 <p>The only thing written by hand is the short description of addons that were here from the start. If one is wrong, tell TechTron on the RLCH Discord.</p>`],
+['faq-installer','What is the RLCH Pack Installer?',`<p>A small free addon that lets this site install addons straight into the Addon Manager, from any browser (Firefox and Zen included). Set it up once:</p>
+<ol><li><a href="/rlch-installer.zip">Download the installer</a>.</li><li>Unzip the <code>rlch-installer</code> folder into <code>Documents\\RLC Hub Addon Manager\\addons</code>.</li><li>Restart the Addon Manager. It doesn't show in the picker; it just runs in the background while the Addon Manager is open.</li></ol>
+<p>After that, click <b>Install in game</b> on any addon, pack or the pack builder. The Addon Manager always shows a popup listing what will be installed, and nothing happens until you click Install there. It only answers this site, only downloads from each author's GitHub through this site, and only writes addon folders into your addons folder. Chrome and Edge may ask once to let the site reach apps on your computer: allow it.</p>`],
+['faq-packs','What are published packs?',`<p>Packs that players built and published with a title and description. Each pack page lists its addons, checks them for clashes, and shows how many people said <b>Works for me</b> or <b>Has problems</b>, with their notes. Log in with Discord to publish a pack from <a href="#build">Build a pack</a> or to vote on one. You can edit or delete your own packs.</p>`],
 ['faq-search','How do I find an addon that does something specific?',`<p>Type what you want in the search box at the top, in your own words: "keep rl open", "camera", "skip the rest of a match". It matches what addons do, not just their names, understands a few shorthands (RL, cam, sim, xbox) and shows the closest matches if nothing has every word. You can also click a tag, like <a href="#tag-training">Training</a> or <a href="#tag-camera">Camera & spectating</a>, to see every addon with it.</p>`],
 ['faq-inside','What does "runs inside the Addon Manager" mean?',`<p>Those addons are folders with an <code>addon.json</code> that the Addon Manager loads into its own copy of the game. You turn them on per save, above the Start button of a new career. The orange ones run outside it: their own launcher (like the Modifier .exe, RL Career+ or Overhaul) or a separate app (like RL Career Casters). Launchers start the normal game, so they don't load your Addon Manager addons.</p>`],
 ['faq-install','How do I install a pack?',`<ol><li>Install <a href="https://github.com/Dizuyte/RLC-Hub-Addon-Manager/releases">RLC Hub Addon Manager</a> and start the game with its shortcut once.</li>
@@ -920,6 +942,121 @@ function showFaq(hh){
   openView('FAQ');
   if(hh!=='faq'&&$(hh))$(hh).scrollIntoView();
 }
+// ---------- Install in game: talks to the RLCH Pack Installer addon running inside the Addon Manager ----------
+const IPORT='http://127.0.0.1:47811';
+const SETUP='<a href="/rlch-installer.zip">Download the RLCH Pack Installer</a>, unzip it into Documents\\RLC Hub Addon Manager\\addons, restart the Addon Manager, then click again (<a href="#faq-installer">how it works</a>).';
+async function installInGame(only,ui){
+  UI=ui||PACKUI;const box=$(UI.m);
+  const base=only||bs.p,full=new Set(base.flatMap(id=>[id,...deps(id)]));
+  const want=[...full].filter(id=>byId[id]?inside(byId[id]):HID.includes(id));
+  if(!want.length){gmsg('Pick at least one Addon Manager addon first.');return}
+  const items={};want.forEach(id=>{const k=srcOf(id);if(k)(items[k]=items[k]||{key:k,ids:[],repoZip:ZB.has(k)||CAT.type[k]==='release-source'}).ids.push(id)});
+  const names=want.filter(id=>byId[id]).map(id=>byId[id].n);
+  UI.btn.forEach(b=>{if($(b))$(b).disabled=true});
+  try{
+    gmsg('Looking for the RLCH Pack Installer in the Addon Manager…');
+    let ok=false;try{const c=new AbortController(),t=setTimeout(()=>c.abort(),2500);const r=await fetch(IPORT+'/ping',{signal:c.signal,cache:'no-store'});clearTimeout(t);ok=r.ok}catch(e){}
+    if(!ok){box.innerHTML='The RLCH Pack Installer isn\'t answering. Is the Addon Manager open? First time? '+SETUP;return}
+    gmsg('Check the Addon Manager window: it\'s asking you to confirm '+names.length+' addon'+(names.length===1?'':'s')+'…');
+    const r=await fetch(IPORT+'/install',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({items:Object.values(items),names})}),j=await r.json();
+    if(!r.ok)throw new Error(j.error||r.status);
+    if(j.cancelled){gmsg('Cancelled in the Addon Manager. Nothing was installed.');return}
+    const n=(j.installed||[]).length,miss=(j.missing||[]).map(nm);
+    gmsg(`Installed ${n===1?'1 addon':n+' addons'} into the Addon Manager. Restart it if you didn't already, then turn them on above Start in a new career.`+(miss.length?` Not found: ${miss.join(', ')}.`:''));
+    countDownloads((j.installed||[]).map(x=>x.id).filter(id=>byId[id]));
+  }catch(e){gmsg('Install stopped: '+e.message)}
+  finally{UI.btn.forEach(b=>{if($(b))$(b).disabled=false})}
+}
+$('inGame').addEventListener('click',()=>installInGame());
+
+// ---------- Published packs ----------
+const PK={list:null,sort:'works',q:''};
+const careerName=c=>c==='p'?'Player career':'Manager career';
+const packAddons=ids=>ids.map(id=>byId[id]).filter(Boolean);
+async function loadPacks(){try{const r=await fetch('/api/packs',{cache:'no-store'});if(!r.ok)throw 0;PK.list=(await r.json()).packs||[]}catch(e){PK.list=null}return PK.list}
+const workLine=p=>!p.works&&!p.problems?'No reports yet':[p.works?`${fmt(p.works)} ${p.works===1?'person says':'people say'} it works`:'',p.problems?pl(p.problems,'problem report'):''].filter(Boolean).join(', ');
+function paintPub(){
+  const box=$('pubBox');box.hidden=!ST.live;if(!ST.live)return;
+  const f=$('pubForm');
+  if(!ST.user){f.hidden=true;$('pubMsg').innerHTML=ST.login?`<a class="pbtn discord" href="/auth/login?back=%23build">Log in with Discord to publish</a>`:'';return}
+  f.hidden=false;if($('pubMsg').dataset.keep!=='1')$('pubMsg').textContent='';
+}
+$('pubForm').addEventListener('submit',async e=>{
+  e.preventDefault();const m=$('pubMsg');m.dataset.keep='1';
+  if(!bs.p.length){m.textContent='Your pack is empty.';return}
+  $('pubGo').disabled=true;m.textContent='Publishing…';
+  try{const r=await fetch('/api/packs',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({title:$('pubT').value,description:$('pubD').value,career:bs.c,ids:bs.p})}),j=await r.json();
+    if(!r.ok)throw new Error(j.error||r.status);
+    $('pubForm').reset();m.dataset.keep='';PK.list=null;location.hash='pack-'+j.pack.id;
+  }catch(err){m.textContent='Not published: '+err.message}
+  finally{$('pubGo').disabled=false}
+});
+async function showPacks(){
+  $('view').innerHTML='<div class="wrap"><h1>Packs</h1><p class="lede">Loading packs…</p></div>';openView('Packs');
+  if(!PK.list)await loadPacks();
+  const paint=()=>{
+    if(!PK.list){$('view').innerHTML='<div class="wrap"><h1>Packs</h1><p class="lede">Packs can\'t load here. They work on rlch-manager.online.</p></div>';return}
+    const q=PK.q.trim();let L=PK.list.slice();
+    if(q){const t=parseQuery(q);L=L.filter(p=>t.every(vs=>words(p.title+' '+p.description+' '+(p.owner_name||'')+' '+packAddons(p.ids).map(a=>a.n).join(' ')).map(stem).some(w=>vs.some(v=>hit(v,w)))))}
+    L.sort(PK.sort==='new'?(a,b)=>b.updated.localeCompare(a.updated):PK.sort==='size'?(a,b)=>b.ids.length-a.ids.length:(a,b)=>(b.works-b.problems)-(a.works-a.problems)||b.works-a.works||b.updated.localeCompare(a.updated));
+    $('pkList').innerHTML=L.length?L.map(p=>`<a class="acard pcard" href="#pack-${esc(p.id)}"><b>${esc(p.title)}</b><span class="pm">by ${esc(p.owner_name||'someone')}, ${careerName(p.career)}, ${pl(p.ids.length,'addon')}</span><span class="ds">${esc(p.description.slice(0,220))}${p.description.length>220?'…':''}</span><span class="sl ${p.problems>p.works?'bad':p.works?'good':''}">${workLine(p)}</span></a>`).join(''):`<p class="pm">${PK.list.length?'No pack matches that search.':'No packs yet. Build one in <a href="#build">Build a pack</a> and publish it.'}</p>`;
+  };
+  $('view').innerHTML=`<div class="wrap"><h1>Packs</h1><p class="lede">Modpacks published by players, with what they're for and whether they work. Install one in a click, or load it into the builder to change it.</p>
+  <div class="filters"><label for="pkQ">Search packs<input id="pkQ" type="search" value="${esc(PK.q)}" placeholder="Title, description or addon"></label>
+  <label for="pkS">Sort<select id="pkS"><option value="works">Works for the most people</option><option value="new">Newest</option><option value="size">Most addons</option></select></label>
+  <a class="pbtn go" href="#build" style="display:inline-flex;align-items:center;text-decoration:none">Build and publish a pack</a></div>
+  <div class="acards" id="pkList"></div></div>`;
+  $('pkS').value=PK.sort;$('pkS').onchange=e=>{PK.sort=e.target.value;paint()};$('pkQ').oninput=e=>{PK.q=e.target.value;paint()};
+  paint();
+}
+async function showPack(id){
+  $('view').innerHTML='<div class="wrap"><p class="crumb"><a href="#packs">Packs</a></p><p class="lede">Loading pack…</p></div>';openView('Pack');
+  let d;try{const r=await fetch('/api/packs/'+id,{cache:'no-store'});d=await r.json();if(!r.ok)throw new Error(d.error||r.status)}catch(e){$('view').innerHTML=`<div class="wrap"><p class="crumb"><a href="#packs">Packs</a></p><h1>Pack not found</h1><p class="lede">${esc(e.message||'')}</p></div>`;return}
+  if(location.hash!=='#pack-'+id)return;
+  const p=d.pack,list=packAddons(p.ids),gone=p.ids.filter(x=>!byId[x]);
+  const full=new Set(p.ids.flatMap(x=>[x,...deps(x)]));
+  const cl=[...pairs.values()].filter(q=>full.has(q.a[0])&&full.has(q.a[1])&&!HID.includes(q.a[0])&&!HID.includes(q.a[1]));
+  const wrongCareer=list.filter(a=>inside(a)&&!a.c.includes(p.career));
+  const nat=list.filter(inside),ext=list.filter(a=>!inside(a)),mine=d.mine;
+  const check=[...cl.map(q=>`<div class="w bad"><b>${esc(nm(q.a[0]))}</b> and <b>${esc(nm(q.a[1]))}</b> can't be in the same save. ${esc(q.why)}.</div>`),
+    ...(wrongCareer.length?[`<div class="w warn">${lst(wrongCareer)} ${wrongCareer.length>1?"don't":"doesn't"} run in a ${p.career==='p'?'player':'manager'} career.</div>`]:[]),
+    ...(gone.length?[`<div class="w warn">${gone.length===1?'One addon is':gone.length+' addons are'} no longer on the list: ${esc(gone.join(', '))}.</div>`]:[])].join('')||'<div class="w info">No clashes between these addons.</div>';
+  $('view').innerHTML=`<div class="wrap"><p class="crumb"><a href="#packs">Packs</a></p>
+  <div class="mhead"><div><h1>${esc(p.title)}</h1><p class="lede">by ${esc(p.owner_name||'someone')}, ${careerName(p.career)}, ${pl(list.length,'addon')}${p.updated!==p.created?', updated '+esc(day(p.updated)):', published '+esc(day(p.created))}</p></div>
+    <div class="mstats"><div><b>${fmt(p.works)}</b><span>works for me</span></div><div><b>${fmt(p.problems)}</b><span>has problems</span></div></div></div>
+  <div class="acts2">${nat.length?`<button type="button" class="pbtn go" id="pGame">Install in game</button><button type="button" class="pbtn" id="pZip">Download (.zip)</button>${'showDirectoryPicker' in window?'<button type="button" class="pbtn" id="pDir">Install into addons folder</button>':''}`:''}<button type="button" class="pbtn" id="pLoad">Open in the pack builder</button><button type="button" class="pbtn" id="pCode">Copy pack code</button></div>
+  <div class="bar" id="pBar" hidden><i id="pBarI"></i></div><p class="pm" id="pMsg">${ext.length?'Outside tools in this pack install separately: '+esc(ext.map(a=>a.n).join(', '))+'.':''}</p>
+  <div class="mcols"><div>
+    ${p.description?`<div class="md pdesc">${esc(p.description)}</div>`:''}
+    <h2 style="margin-top:22px">Addons</h2><div class="acards" style="margin-top:8px">${list.map(card).join('')}</div>
+  </div><aside class="mside">
+    <div class="panel"><h3>Compatibility check</h3><div class="pchk">${check}</div></div>
+    <div class="panel"><h3>Does it work for you?</h3>${!ST.live?'<p class="pm">Voting works on rlch-manager.online.</p>':!ST.user?(ST.login?`<a class="pbtn discord" href="/auth/login?back=${encodeURIComponent('#pack-'+p.id)}">Log in with Discord to vote</a>`:''):`
+      <div class="row"><button type="button" class="pbtn" id="vW" aria-pressed="${mine&&mine.vote===1}">Works for me</button><button type="button" class="pbtn" id="vP" aria-pressed="${mine&&mine.vote===-1}">Has problems</button></div>
+      <label class="pm" for="vN">Note (optional)</label><textarea id="vN" rows="2" maxlength="500" placeholder="What happened, game version, other addons…">${esc(mine&&mine.note||'')}</textarea>
+      ${mine?'<button type="button" class="pbtn" id="vX">Remove my vote</button>':''}<p class="pm" id="vMsg"></p>`}</div>
+    ${d.votes.length?`<div class="panel"><h3>Reports</h3>${d.votes.map(v=>`<div class="vote"><b>${esc(v.name||'Someone')}</b> <span class="${v.vote===1?'good':'bad'}">${v.vote===1?'works':'has problems'}</span> <span class="pm">${esc(day(v.at))}</span>${v.note?`<p>${esc(v.note)}</p>`:''}</div>`).join('')}</div>`:''}
+    ${d.canEdit?`<form class="panel" id="pEdit"><h3>Edit your pack</h3><label class="pm" for="peT">Title</label><input id="peT" maxlength="80" value="${esc(p.title)}"><label class="pm" for="peD">Description</label><textarea id="peD" rows="4" maxlength="2000">${esc(p.description)}</textarea>
+      <label class="pm"><input type="checkbox" id="peU"> Replace its addons with my current pack builder pack (${pl(bs.p.length,'addon')}, ${careerName(bs.c)})</label>
+      <div class="row"><button type="submit" class="pbtn go">Save</button><button type="button" class="pbtn" id="peX">Delete pack</button></div><p class="pm" id="peMsg"></p></form>`:''}
+  </aside></div></div>`;
+  openView(p.title);
+  const ui={m:'pMsg',b:'pBar',bi:'pBarI',btn:['pGame','pZip','pDir']};
+  if($('pGame'))$('pGame').onclick=()=>installInGame(p.ids.filter(x=>byId[x]),ui);
+  if($('pZip'))$('pZip').onclick=()=>build('zip',p.ids.filter(x=>byId[x]),ui);
+  if($('pDir'))$('pDir').onclick=()=>build('dir',p.ids.filter(x=>byId[x]),ui);
+  $('pLoad').onclick=()=>{bs.p=p.ids.filter(x=>byId[x]);bs.c=p.career;upd();location.hash='build'};
+  $('pCode').onclick=async()=>{const c=codeFor(p.ids.filter(x=>byId[x]),p.career);try{await navigator.clipboard.writeText(c);$('pMsg').textContent='Pack code copied: '+c}catch(e){$('pMsg').textContent='Pack code: '+c}};
+  const vote=async(v)=>{$('vMsg').textContent='Saving…';try{const r=await fetch(`/api/packs/${p.id}/vote`,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({vote:v,note:$('vN')?$('vN').value:''})}),j=await r.json();if(!r.ok)throw new Error(j.error||r.status);PK.list=null;showPack(p.id)}catch(e){$('vMsg').textContent='Not saved: '+e.message}};
+  if($('vW'))$('vW').onclick=()=>vote(1);if($('vP'))$('vP').onclick=()=>vote(-1);if($('vX'))$('vX').onclick=()=>vote(0);
+  if($('pEdit')){
+    $('pEdit').onsubmit=async e=>{e.preventDefault();$('peMsg').textContent='Saving…';
+      const body={title:$('peT').value,description:$('peD').value};if($('peU').checked){body.ids=bs.p;body.career=bs.c}
+      try{const r=await fetch(`/api/packs/${p.id}/edit`,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)}),j=await r.json();if(!r.ok)throw new Error(j.error||r.status);PK.list=null;showPack(p.id)}catch(err){$('peMsg').textContent='Not saved: '+err.message}};
+    let armedDel=false;$('peX').onclick=async()=>{if(!armedDel){armedDel=true;$('peX').textContent='Click again to delete';return}
+      try{const r=await fetch(`/api/packs/${p.id}/delete`,{method:'POST'}),j=await r.json();if(!r.ok)throw new Error(j.error||r.status);PK.list=null;location.hash='packs'}catch(err){$('peMsg').textContent='Not deleted: '+err.message}};
+  }
+}
 function showMissing(){$('view').innerHTML='<div class="wrap"><h1>Not found</h1><p class="lede">That page doesn\'t exist. <a href="#list">Browse all addons</a>.</p></div>';openView('Not found')}
 function openView(t){$('view').hidden=false;document.body.classList.add('paged');document.title=t+' · RLCH Addons';scrollTo(0,0)}
 function closeView(){if(!document.body.classList.contains('paged'))return;$('view').hidden=true;$('view').innerHTML='';document.body.classList.remove('paged');document.title='RLCH Addon Compatibility'}
@@ -928,6 +1065,8 @@ function route(){
   if(hh.startsWith('mod-'))return showMod(hh.slice(4));
   if(hh.startsWith('author-'))return showAuthor(hh.slice(7));
   if(hh==='authors')return showAuthors();
+  if(hh==='packs')return showPacks();
+  if(/^pack-[a-f0-9]{8}$/.test(hh))return showPack(hh.slice(5));
   if(hh.startsWith('tag-')&&TAGS[hh.slice(4)]){closeView();Object.assign(st,{t:hh.slice(4),q:''});draw();$('list').scrollIntoView();return}
   if(hh==='search'){closeView();scrollTo(0,0);$('hq').focus();return}
   if(hh==='faq'||hh.startsWith('faq-'))return showFaq(hh);
@@ -961,7 +1100,7 @@ function paintWho(){
   const w=$('who');if(!ST.live){w.innerHTML='';return}
   if(ST.user)w.innerHTML=`${ST.user.avatar?`<img src="${esc(ST.user.avatar)}" alt="">`:''}<span>${esc(ST.user.name)}</span><button type="button" class="pbtn" id="logout">Log out</button>`;
   else w.innerHTML=ST.login?`<a class="pbtn discord" href="/auth/login?back=${encodeURIComponent(location.hash)}">Log in with Discord</a>`:'';
-  if($('logout'))$('logout').onclick=async()=>{await fetch('/auth/logout',{method:'POST'}).catch(()=>{});ST.user=null;ST.endorsed=new Set();ST.admin=false;sub.admin=false;paintWho();rs();route()};
+  if($('logout'))$('logout').onclick=async()=>{await fetch('/auth/logout',{method:'POST'}).catch(()=>{});ST.user=null;ST.endorsed=new Set();ST.admin=false;sub.admin=false;paintWho();paintPub();rs();route()};
 }
 // ---------- synced addon data (/api/catalog): every addon.json, re-read from GitHub at least daily ----------
 const verOf=(ref)=>{const m=/(\d+(?:\.\d+)+)/.exec(ref||'');return m?m[1]:''};
@@ -1017,7 +1156,7 @@ async function loadLive(){
     if(ST.admin){sub.admin=true;rs()}else if(sub.key)await checkAdmin();
     if(ST.user&&!$('sBy').value)$('sBy').placeholder=ST.user.name;
   }catch(e){ST.live=false}
-  paintWho();paintCounts();if(st.s)draw();
+  paintWho();paintCounts();paintPub();if(st.s)draw();
 }
 $('syncGo').addEventListener('click',async()=>{
   const b=$('syncGo'),m=$('syncMsg');b.disabled=true;

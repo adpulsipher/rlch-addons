@@ -1,0 +1,12 @@
+{
+  "id": "rlch-installer",
+  "name": "RLCH Pack Installer",
+  "author": "TechTron",
+  "version": "1.0.0",
+  "description": "Lets rlch-manager.online install addons and packs into this Addon Manager with one click, from any browser. Always asks first.",
+  "game": "0.2.0-beta.36",
+  "main": "main.js",
+  "hidden": true,
+  "license": "MIT",
+  "url": "https://rlch-manager.online/#faq-installer"
+}

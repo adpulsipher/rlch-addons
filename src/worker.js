@@ -83,6 +83,9 @@ const SCHEMA = [
   'CREATE TABLE IF NOT EXISTS catalog (id TEXT PRIMARY KEY, source TEXT NOT NULL, seq INTEGER NOT NULL, removed INTEGER NOT NULL DEFAULT 0, data TEXT NOT NULL, first_seen TEXT, updated TEXT)',
   // Admin edits from addon pages (review status, careers, description, note). They sit on top of everything else.
   'CREATE TABLE IF NOT EXISTS overrides (id TEXT PRIMARY KEY, data TEXT NOT NULL, by TEXT, at TEXT NOT NULL)',
+  // Published packs: a named addon list from the pack builder, with one "works / has problems" vote per Discord user.
+  'CREATE TABLE IF NOT EXISTS packs (id TEXT PRIMARY KEY, owner TEXT NOT NULL, title TEXT NOT NULL, description TEXT NOT NULL, career TEXT NOT NULL, ids TEXT NOT NULL, works INTEGER NOT NULL DEFAULT 0, problems INTEGER NOT NULL DEFAULT 0, created TEXT NOT NULL, updated TEXT NOT NULL)',
+  'CREATE TABLE IF NOT EXISTS pack_votes (pack TEXT NOT NULL, user TEXT NOT NULL, vote INTEGER NOT NULL, note TEXT, at TEXT NOT NULL, PRIMARY KEY (pack, user))',
 ];
 let ready = null;
 const db = (env) => ready || (ready = env.DB.batch(SCHEMA.map((s) => env.DB.prepare(s))).then(() => env.DB, (e) => { ready = null; throw e; }));
@@ -373,6 +376,61 @@ async function api(request, env, url) {
     const body = await request.json().catch(() => ({}));
     if (body.key) return json(await syncSource(env, String(body.key)));
     return json({ keys: (await d.prepare('SELECT key FROM sources ORDER BY key').all()).results.map((r) => r.key) });
+  }
+
+
+  // ---- Published packs ----
+  const packRow = 'SELECT p.id, p.owner, u.name AS owner_name, u.avatar AS owner_avatar, p.title, p.description, p.career, p.ids, p.works, p.problems, p.created, p.updated FROM packs p LEFT JOIN users u ON u.id = p.owner';
+  const packOut = (r) => r && { ...r, ids: JSON.parse(r.ids) };
+  const packBody = (b) => {
+    const title = String(b.title || '').trim().slice(0, 80), description = String(b.description || '').trim().slice(0, 2000);
+    const ids = [...new Set((Array.isArray(b.ids) ? b.ids : []).map(String).filter((s) => ADDON_ID.test(s)))].slice(0, 150);
+    const career = b.career === 'p' ? 'p' : 'm';
+    if (title.length < 3) return { error: 'Give the pack a title (at least 3 characters).' };
+    if (!ids.length) return { error: 'The pack has no addons.' };
+    return { title, description, ids, career };
+  };
+  if (path === '/api/packs' && method === 'GET') return json({ packs: (await d.prepare(packRow + ' ORDER BY p.updated DESC').all()).results.map(packOut) });
+  if (path === '/api/packs' && method === 'POST') {
+    const user = await currentUser(request, env);
+    if (!user) return json({ error: 'Log in with Discord to publish a pack.' }, 401);
+    const v = packBody(await request.json().catch(() => ({})));
+    if (v.error) return json(v, 400);
+    const id = randomToken().slice(0, 8), now = new Date().toISOString();
+    await d.prepare('INSERT INTO packs (id, owner, title, description, career, ids, created, updated) VALUES (?, ?, ?, ?, ?, ?, ?, ?)').bind(id, user.id, v.title, v.description, v.career, JSON.stringify(v.ids), now, now).run();
+    return json({ pack: packOut(await d.prepare(packRow + ' WHERE p.id = ?').bind(id).first()) }, 201);
+  }
+  const pm = /^\/api\/packs\/([a-f0-9]{8})(?:\/(edit|delete|vote))?$/.exec(path);
+  if (pm) {
+    const pack = packOut(await d.prepare(packRow + ' WHERE p.id = ?').bind(pm[1]).first());
+    if (!pack) return json({ error: 'No such pack.' }, 404);
+    const user = await currentUser(request, env);
+    if (!pm[2] && method === 'GET') {
+      const votes = (await d.prepare('SELECT v.vote, v.note, v.at, v.user, u.name, u.avatar FROM pack_votes v LEFT JOIN users u ON u.id = v.user WHERE v.pack = ? ORDER BY v.at DESC').bind(pack.id).all()).results;
+      const mine = user ? votes.find((v) => v.user === user.id) || null : null;
+      return json({ pack, votes: votes.map(({ user: _u, ...v }) => v), mine: mine && { vote: mine.vote, note: mine.note }, canEdit: !!user && (user.id === pack.owner || await isAdmin(request, env, user)) });
+    }
+    if (method !== 'POST') return json({ error: 'Not found' }, 404);
+    if (!user) return json({ error: 'Log in with Discord first.' }, 401);
+    if (pm[2] === 'vote') {
+      const b = await request.json().catch(() => ({}));
+      const vote = b.vote === 1 || b.vote === -1 ? b.vote : 0, now = new Date().toISOString();
+      if (vote) await d.prepare('INSERT INTO pack_votes (pack, user, vote, note, at) VALUES (?, ?, ?, ?, ?) ON CONFLICT(pack, user) DO UPDATE SET vote = excluded.vote, note = excluded.note, at = excluded.at').bind(pack.id, user.id, vote, String(b.note || '').trim().slice(0, 500), now).run();
+      else await d.prepare('DELETE FROM pack_votes WHERE pack = ? AND user = ?').bind(pack.id, user.id).run();
+      await d.prepare('UPDATE packs SET works = (SELECT COUNT(*) FROM pack_votes WHERE pack = ?1 AND vote = 1), problems = (SELECT COUNT(*) FROM pack_votes WHERE pack = ?1 AND vote = -1) WHERE id = ?1').bind(pack.id).run();
+      return json({ ok: true });
+    }
+    if (user.id !== pack.owner && !(await isAdmin(request, env, user))) return json({ error: 'Only the pack\'s author or an admin can do that.' }, 403);
+    if (pm[2] === 'delete') {
+      await d.batch([d.prepare('DELETE FROM pack_votes WHERE pack = ?').bind(pack.id), d.prepare('DELETE FROM packs WHERE id = ?').bind(pack.id)]);
+      return json({ deleted: pack.id });
+    }
+    if (pm[2] === 'edit') {
+      const v = packBody({ ...pack, ...(await request.json().catch(() => ({}))) });
+      if (v.error) return json(v, 400);
+      await d.prepare('UPDATE packs SET title = ?, description = ?, career = ?, ids = ?, updated = ? WHERE id = ?').bind(v.title, v.description, v.career, JSON.stringify(v.ids), new Date().toISOString(), pack.id).run();
+      return json({ pack: packOut(await d.prepare(packRow + ' WHERE p.id = ?').bind(pack.id).first()) });
+    }
   }
 
   // Submissions: anyone posts a GitHub link; it stays "unverified" until an admin verifies it.

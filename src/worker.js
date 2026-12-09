@@ -361,6 +361,7 @@ async function api(request, env, url) {
     if (['m', 'p', 'mp'].includes(body.careers)) o.careers = body.careers;
     if (typeof body.description === 'string' && body.description.trim()) o.description = body.description.trim().slice(0, 600);
     if (typeof body.note === 'string') o.note = body.note.trim().slice(0, 400);
+    if (Array.isArray(body.tags)) o.tags = [...new Set(body.tags.map(String).filter((t) => /^[a-z-]{2,20}$/.test(t)))].slice(0, 8);
     if (!Object.keys(o).length) return json({ error: 'Nothing to change.' }, 400);
     await d.prepare('INSERT INTO overrides (id, data, by, at) VALUES (?, ?, ?, ?) ON CONFLICT(id) DO UPDATE SET data = excluded.data, by = excluded.by, at = excluded.at')
       .bind(id, JSON.stringify(o), user ? user.name : 'admin key', new Date().toISOString()).run();

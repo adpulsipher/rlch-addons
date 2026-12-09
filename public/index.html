@@ -213,6 +213,27 @@ body.paged>header.band,body.paged>main{display:none}
 .faq p,.faq li{font-size:16px;max-width:70ch}
 .faq ol,.faq ul{padding-left:22px}
 .faq .toc{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px;margin:14px 0 0;padding:0;list-style:none}
+.hsearch{display:flex;gap:8px;margin:16px 0 0;max-width:720px}
+.hsearch input{flex:1;width:auto;font-size:17px;min-height:48px;border:2px solid var(--blue)}
+.hsearch .pbtn{min-height:48px}
+.hres{max-width:720px;margin-top:10px;border:1px solid var(--line);border-radius:12px;background:var(--bg);overflow:hidden}
+.hres a.hr{display:block;padding:10px 14px;border-top:1px solid var(--line);color:var(--ink);text-decoration:none}
+.hres a.hr:first-of-type{border-top:0}
+.hres a.hr:hover,.hres a.hr:focus-visible{background:var(--bsoft);outline:none}
+.hres a.hr b{font-size:16px}
+.hres .hd{display:block;font-size:14px;color:var(--mute);margin-top:2px}
+.hres .hfoot{display:flex;justify-content:space-between;gap:10px;padding:8px 14px;background:var(--panel);font-size:14px}
+mark{background:color-mix(in srgb,var(--orange) 35%,transparent);color:inherit;border-radius:3px;padding:0 1px}
+.tags{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
+.tag{font-size:12px;font-weight:600;padding:2px 8px;border-radius:99px;background:var(--bsoft);color:var(--blueT);text-decoration:none;white-space:nowrap}
+.tag:hover{background:var(--blue);color:#fff}
+.tagrow{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 0;max-width:900px}
+.tagrow .tag{font-size:13px;padding:4px 10px}
+.tagnow{width:100%;margin:0;display:flex;align-items:center;gap:10px;font-size:15px}
+.tagnow[hidden]{display:none}
+.etags{border:0;padding:0;margin:4px 0;display:grid;grid-template-columns:1fr 1fr;gap:2px 8px;font-size:13px}
+.etags label{display:flex;gap:6px;align-items:center}
+.etags input{width:16px;height:16px;min-height:0}
 .toast{background:var(--osoft);border:1px solid var(--orange);border-radius:8px;padding:6px 10px}
 @media(max-width:800px){.mhead,.mcols{grid-template-columns:minmax(0,1fr)}.ahead{flex-direction:column;align-items:start}.av{width:72px;height:72px}}
 @media(max-width:900px){.build{grid-template-columns:minmax(0,1fr)}.pack{position:static}.sum{display:flex;position:sticky;top:0;z-index:2}}
@@ -223,16 +244,19 @@ body.paged>header.band,body.paged>main{display:none}
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
 <body>
-<div class="topbar"><div class="tb"><a class="brand" href="#">RLCH Addons</a><nav class="tnav" aria-label="Site"><a href="#list">Browse</a><a href="#authors">Authors</a><a href="#build">Build a pack</a><a href="#submit">Submit</a><a href="#faq">FAQ</a></nav><span id="who"></span></div></div>
+<div class="topbar"><div class="tb"><a class="brand" href="#">RLCH Addons</a><nav class="tnav" aria-label="Site"><a href="#list">Browse</a><a href="#authors">Authors</a><a href="#build">Build a pack</a><a href="#search">Search</a><a href="#submit">Submit</a><a href="#faq">FAQ</a></nav><span id="who"></span></div></div>
 <section id="view" class="band" hidden aria-live="polite"></section>
 <header class="band"><div class="wrap">
   <div class="top">
     <div>
       <h1>Which RL Career Hub addons run in the Addon Manager?</h1>
       <p class="lede">Every community addon for RL Career Hub in one list, checked against <a href="https://github.com/Dizuyte/RLC-Hub-Addon-Manager">RLC Hub Addon Manager</a>: what it does, who made it, which game version it targets, and what it clashes with.</p>
+      <form class="hsearch" id="hsForm" role="search"><label for="hq" class="sr">Search addons by what they do</label><input id="hq" type="search" autocomplete="off" placeholder="Search what addons do, like &quot;keep rl open&quot;"><button type="submit" class="pbtn go">Search</button></form>
+      <div class="hres" id="hres" hidden></div>
+      <p class="tagrow" id="tagRow"></p>
       <p class="jump"><a href="#build">Build your modpack</a><a href="#list">Full list</a><a href="#clash">Clashes</a><a href="#submit">Submit an addon</a></p>
     </div>
-    <div class="meta">Addon Manager v1.2.1 · RL Career Hub 0.2.0-beta.36<br>Repos checked 2 Dec 2026</div>
+    <div class="meta">Addon Manager v1.2.1 · RL Career Hub 0.2.0-beta.36<br>Synced from GitHub every day</div>
   </div>
   <div class="bug" aria-label="Scoreboard of addons inside and outside the Addon Manager">
     <div class="score">
@@ -283,7 +307,7 @@ body.paged>header.band,body.paged>main{display:none}
 <section class="band" id="list" style="padding-top:0"><div class="wrap">
   <h2>The full list</h2>
   <div class="filters">
-    <label for="q">Search<input id="q" type="search" placeholder="Name, developer or feature"></label>
+    <label for="q">Search<input id="q" type="search" placeholder="Name, developer or what it does"></label>
     <div class="seg" role="group" aria-label="Addon Manager">
       <button type="button" data-k="all" aria-pressed="true">All</button>
       <button type="button" data-k="in" aria-pressed="false">In Addon Manager</button>
@@ -294,6 +318,7 @@ body.paged>header.band,body.paged>main{display:none}
     <label for="fd">Developer<select id="fd"><option value="">Any</option></select></label>
     <label for="fs">Sort<select id="fs"><option value="">List order</option><option value="d">Most downloaded</option><option value="e">Most endorsed</option><option value="n">Name</option></select></label>
     <span class="count" id="count"></span>
+    <p class="tagnow" id="tagNow" hidden></p>
   </div>
   <div class="scroll">
     <table class="stack" id="tbl">
@@ -473,6 +498,55 @@ const bs={c:'m',p:[]};
 try{Object.assign(bs,JSON.parse(localStorage.getItem('rlch-pack')||'{}'))}catch(e){}
 if(!Array.isArray(bs.p))bs.p=[];const savedP=bs.p.slice();let packTouched=false;bs.p=bs.p.filter(id=>byId[id]);if(bs.c!=='p')bs.c='m';
 const has=id=>bs.p.includes(id);
+// ---------- tags + feature search ----------
+const TAGS={qol:'Quality of life',ui:'Menus & UI',training:'Training',staff:'Staff & coaching',money:'Money & finances',club:'Club management',events:'Tournaments & events',records:'Stats & history',awards:'Awards & titles',social:'Y feed & media',betting:'Betting',cars:'Cars & cosmetics',camera:'Camera & spectating',bots:'Bots & AI',transfers:'Transfers & contracts',youth:'Youth & academy',sim:'Simulation',player:'Player career',sponsors:'Sponsors',session:'Game launch & session',audio:'Commentary, music & sound',online:'Online play',controller:'Controller',maps:'Maps',world:'World editor',editor:'Editing & cheats'};
+// words people might type for each tag; also used to tag addons that arrive through the daily sync
+const TAGWORDS={qol:'quality convenience automatic automatically faster easier shortcut',ui:'menu menus interface hub screen tab tabs window theme themes colour colours color colors layout scale',training:'train training practice drill drills',staff:'staff coach coaches coaching scout scouts scouting accountant',money:'money cash budget funds wages finances rent expenses income prize',club:'club organisation organization board facility facilities office',events:'tournament tournaments event events cup league leagues rlcs open opens worlds championship championships major lcq qualifier',records:'stats statistics records record history archive archives almanac standings ranking leaderboard',awards:'award awards title titles mvp trophy trophies ceremony champion champions',social:'twitter feed tweet tweets posts media news rumour rumours rumor rumors reply replies',betting:'bet bets betting odds wager',cars:'car cars decal decals wheels boost trail explosion paint kit kits preset presets cosmetic cosmetics garage',camera:'camera cam spectate spectating spectator broadcast hud',bots:'bot bots ai rlbot',transfers:'transfer transfers contract contracts sign signing market agent agents',youth:'youth academy prospect prospects junior',sim:'sim simulate simulation simulated skip',player:'player agency',sponsors:'sponsor sponsors deal deals',session:'launch relaunch relaunching restart restarting running session close closing',audio:'commentary commentator caster casters voice music spotify playlist sound audio crowd',online:'online multiplayer friends server servers ranked',controller:'controller gamepad xbox dualshock playstation',maps:'map maps arena arenas stadium stadiums',world:'world editor',editor:'cheat cheats edit editing'};
+const TAGOF={archives:'records events','better-betting':'betting','bot-cam':'camera bots','club-business':'money club','club-offers':'transfers club','duel-titles':'awards events',ewc:'events','facility-rent':'money club','media-warning':'social qol','monthly-expenses':'money qol','multi-world-champion':'awards','my-career':'records','pro-presets':'bots cars','rlcs-1v1-2v2':'events','scout-levels':'staff transfers','start-budget':'money transfers','title-pick':'awards cars','training-coach':'training staff qol','world-editor-autosub':'world transfers qol',
+'car-presets':'cars','play-as-pro':'player','menu-colors':'ui','sim-rest':'sim qol','first-touch-awards':'awards events','records-book':'records','staff-rework':'staff training','youth-academy':'youth staff',
+'auto-training':'training qol sim','board-watch':'club qol ui','ui-controller-nav':'controller ui','inbox-zero':'qol ui','keep-game-open':'session qol','map-selector':'maps','mod-menu':'editor money transfers','team-kit-studio':'cars','ui-auto-fit':'ui qol',
+modifier:'events world player','modifier-club':'events staff club','modifier-late':'club events records','modifier-scrims':'events training','modifier-academy':'training youth','modifier-deals':'sponsors money','modifier-market':'transfers world club','modifier-betting':'betting','modifier-social':'social','modifier-player-talk':'player social','modifier-agency':'player transfers','modifier-matches':'ui player','modifier-season':'records ui','modifier-almanac':'records','modifier-office':'ui club','modifier-fastsim':'sim qol','modifier-tournaments':'events world','modifier-ceremonies':'awards','modifier-champions':'awards ui','modifier-music':'audio','modifier-overview':'ui',
+'ext-modifier':'events club sponsors audio','ext-propresets':'bots cars','ext-careerplus':'player staff transfers audio','ext-overhaul':'bots camera cars training','ext-casters':'audio','ext-bots':'online bots'};
+const SYN={rl:'rocket league',rocket:'rl',cam:'camera',camera:'cam spectate',sim:'simulate',simulate:'sim',auto:'automatic automatically',automatic:'auto',colour:'color theme',color:'colour theme',theme:'color colour',money:'cash funds budget',cash:'money funds',ai:'bot bots',bot:'ai',bots:'ai',xbox:'controller gamepad',ps:'controller dualshock',ps4:'controller dualshock',ps5:'controller dualshock',gamepad:'controller',tweet:'feed post',twitter:'feed',x:'feed',stats:'statistics records',relaunch:'restart reopen',restart:'relaunch',reopen:'relaunch restart',coach:'staff coaching',quick:'fast faster',fast:'quick faster',skip:'sim simulate',mvp:'award',worlds:'championship',caster:'commentary',casters:'commentary',commentary:'caster casters',decal:'decals cosmetics',kit:'kits',music:'spotify playlist',spotify:'music',preset:'presets',pro:'pros',pros:'pro',bet:'betting bets',car:'cars',cars:'car',ui:'menu interface',hud:'broadcast'};
+const STOP=new Set('a an the to of for and or in on my me i is it its that this with addon addons mod mods something thing things which what does do can want make makes one some any have has be when while from by at as so just like way how'.split(' '));
+const stem=w=>{if(w.length>5)w=w.replace(/(ing|ed)$/,'');if(w.length>3&&!w.endsWith('ss'))w=w.replace(/s$/,'');return w};
+const words=s=>String(s||'').toLowerCase().replace(/[^a-z0-9+]+/g,' ').split(' ').filter(Boolean);
+const tagsOf=a=>a.tags||(a.tags=autoTags(a));
+function autoTags(a){
+  if(TAGOF[a.id])return TAGOF[a.id].split(' ');
+  const ws=new Set(words(a.n+' '+a.d+' '+(a.ld||'')));
+  return Object.entries(TAGWORDS).map(([t,list])=>[t,list.split(' ').filter(w=>ws.has(w)).length]).filter(x=>x[1]>=2||(x[1]===1&&ws.size<40)).sort((x,y)=>y[1]-x[1]).slice(0,3).map(x=>x[0]);
+}
+const IDX=new Map();
+function indexOf(a){
+  const key=a.n+'|'+a.d+'|'+(a.ld||'')+'|'+tagsOf(a).join(',');
+  const c=IDX.get(a.id);if(c&&c.key===key)return c;
+  const f=(w,txt)=>({w,t:words(txt).map(stem)});
+  const tagText=tagsOf(a).map(t=>TAGS[t]||t).join(' '),tagWords=tagsOf(a).map(t=>TAGWORDS[t]||'').join(' ');
+  const e={key,fields:[f(6,a.n),f(4,tagText),f(3,a.d),f(2,(a.ld||'')+' '+(a.note||'')),f(2,a.dev+' '+a.id.replace(/-/g,' ')),f(1.5,tagWords)]};
+  IDX.set(a.id,e);return e;
+}
+// whole word, a typed word that is the start of a longer one ("spons" → sponsor), or the same word with a different ending (match/matches)
+const hit=(t,w)=>w===t||(t.length>=3&&w.startsWith(t)&&(t.length>=4||w.length-t.length<=2))||(w.length>=4&&t.startsWith(w)&&t.length-w.length<=2);
+function parseQuery(q){return words(q).filter(w=>!STOP.has(w)).map(w=>[...new Set([w,...(SYN[w]||'').split(' ').filter(Boolean)].flatMap(v=>words(v)).map(stem))])}
+function scoreAddon(a,terms){
+  const e=indexOf(a);let score=0,matched=0;
+  for(const vs of terms){let best=0;for(const f of e.fields)if(f.w>best&&f.t.some(w=>vs.some(v=>hit(v,w))))best=f.w;if(best){matched++;score+=best}}
+  return {a,score:score+(matched===terms.length?10:0),matched,full:matched===terms.length};
+}
+// -> {list, full, terms}: every term found first; if nothing has them all, the closest partial matches
+function searchAddons(q,pool){
+  const terms=parseQuery(q);if(!terms.length)return {list:[],full:true,terms};
+  const r=(pool||A).map(a=>scoreAddon(a,terms)).filter(x=>x.matched);
+  const full=r.filter(x=>x.full);
+  const list=(full.length?full:r).sort((x,y)=>y.matched-x.matched||y.score-x.score||x.a.n.localeCompare(y.a.n));
+  return {list,full:!!full.length,terms};
+}
+function mark(text,terms){
+  const flat=terms.flat();
+  return esc(text).replace(/[A-Za-z0-9+]+/g,w=>{const s=stem(w.toLowerCase());return flat.some(v=>hit(v,s))&&!STOP.has(w.toLowerCase())?'<mark>'+w+'</mark>':w});
+}
+const tagLinks=a=>tagsOf(a).length?`<div class="tags">${tagsOf(a).map(t=>`<a class="tag" href="#tag-${esc(t)}">${esc(TAGS[t]||t)}</a>`).join('')}</div>`:'';
 // stats + login state (filled from /api/stats and /api/me on the live site)
 const ST={s:{},user:null,endorsed:new Set(),login:false,admin:false,live:false};
 const so=id=>ST.s[id]||(ST.s[id]={d:0,e:0});
@@ -486,15 +560,19 @@ const statLine=a=>`${fmt(so(a.id).d)} download${so(a.id).d===1?'':'s'}, ${fmt(so
 const devs=[];
 const paintDevs=()=>{devs.splice(0,devs.length,...new Set(A.map(a=>a.dev)));$('fd').innerHTML='<option value="">Any</option>'+devs.map(d=>`<option>${esc(d)}</option>`).join('')};
 paintDevs();
-const st={k:'all',q:'',c:'',r:'',d:'',s:''};
+const st={k:'all',q:'',c:'',r:'',d:'',s:'',t:''};
 try{Object.assign(st,JSON.parse(localStorage.getItem('rlch-filters')||'{}'))}catch(e){}
 const dep=a=>{const r=a.req.map(x=>'Needs '+esc(nm(x)));const c=clashOf(a.id).map(x=>'<span class="x">Not with '+esc(nm(x))+'</span>');return [...r,...c].join('<br>')||'—'};
 function draw(){
-  const q=st.q.trim().toLowerCase();
-  const L=A.filter(a=>(st.k==='all'||(st.k==='in')===inside(a))&&(!st.c||a.c.includes(st.c))&&(!st.r||a.s===st.r)&&(!st.d||a.dev===st.d)&&(!q||(a.n+' '+a.dev+' '+a.d+' '+a.id).toLowerCase().includes(q)));
+  const q=st.q.trim();
+  let L=A.filter(a=>(st.k==='all'||(st.k==='in')===inside(a))&&(!st.c||a.c.includes(st.c))&&(!st.r||a.s===st.r)&&(!st.d||a.dev===st.d)&&(!st.t||tagsOf(a).includes(st.t)));
+  let near=false;
+  if(q){const r=searchAddons(q,L);L=r.list.map(x=>x.a);near=!r.full&&L.length>0}
+  $('tagNow').innerHTML=st.t?`Tag: <b>${esc(TAGS[st.t]||st.t)}</b> <button type="button" class="pbtn" id="tagClear">Clear tag</button>`:'';
+  $('tagNow').hidden=!st.t;if($('tagClear'))$('tagClear').onclick=()=>{st.t='';draw()};
   if(st.s==='d')L.sort((x,y)=>so(y.id).d-so(x.id).d);else if(st.s==='e')L.sort((x,y)=>so(y.id).e-so(x.id).e);else if(st.s==='n')L.sort((x,y)=>x.n.localeCompare(y.n));
-  $('rows').innerHTML=L.length?L.map(a=>`<tr id="r${a.i}"><td class="first"><div class="nm"><a href="#mod-${esc(a.id)}">${esc(a.n)}</a></div><div class="ds">${esc(a.d)}</div><div class="sl" data-sl="${esc(a.id)}">${statLine(a)}</div>${a.note?`<div class="note">${esc(a.note)}</div>`:''}<button type="button" class="add" id="ad-${esc(a.id)}" data-id="${esc(a.id)}" aria-pressed="${has(a.id)}">${has(a.id)?'In your pack':'Add to pack'}</button></td><td><a href="#author-${esc(slug(a.dev))}">${esc(a.dev)}</a></td><td class="nw">${esc(a.v)}</td><td class="nw">${a.g?'beta.'+esc(a.g):'—'}</td><td>${CR(a.c)}</td><td><span class="pill p-${a.k}">${K[a.k]}</span></td><td><span class="rv ${a.s}">${RV[a.s]}</span></td><td class="dep">${dep(a)}</td></tr>`).join(''):`<tr><td colspan="8" class="empty">No addon matches these filters.</td></tr>`;
-  $('count').textContent=L.length+' of '+A.length+' shown';
+  $('rows').innerHTML=L.length?L.map(a=>`<tr id="r${a.i}"><td class="first"><div class="nm"><a href="#mod-${esc(a.id)}">${esc(a.n)}</a></div><div class="ds">${esc(a.d)}</div>${tagLinks(a)}<div class="sl" data-sl="${esc(a.id)}">${statLine(a)}</div>${a.note?`<div class="note">${esc(a.note)}</div>`:''}<button type="button" class="add" id="ad-${esc(a.id)}" data-id="${esc(a.id)}" aria-pressed="${has(a.id)}">${has(a.id)?'In your pack':'Add to pack'}</button></td><td><a href="#author-${esc(slug(a.dev))}">${esc(a.dev)}</a></td><td class="nw">${esc(a.v)}</td><td class="nw">${a.g?'beta.'+esc(a.g):'—'}</td><td>${CR(a.c)}</td><td><span class="pill p-${a.k}">${K[a.k]}</span></td><td><span class="rv ${a.s}">${RV[a.s]}</span></td><td class="dep">${dep(a)}</td></tr>`).join(''):`<tr><td colspan="8" class="empty">No addon matches these filters.</td></tr>`;
+  $('count').textContent=(near?'No exact match, closest: ':'')+L.length+' of '+A.length+' shown';
   document.querySelectorAll('#list .seg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===st.k));
   $('q').value=st.q;$('fc').value=st.c;$('fr').value=st.r;$('fd').value=st.d;$('fs').value=st.s;
   try{localStorage.setItem('rlch-filters',JSON.stringify(st))}catch(e){}
@@ -766,7 +844,7 @@ function showMod(id){
   $('view').innerHTML=`<div class="wrap">
   <p class="crumb"><a href="#list">All addons</a> / <a href="#author-${esc(slug(a.dev))}">${esc(a.dev)}</a></p>
   <div class="mhead"><div><h1>${esc(a.n)}</h1><p class="lede">${esc(a.d)}</p>
-    <div class="pills"><span class="pill p-${a.k}">${K[a.k]}</span><span class="rv ${a.s}">${RV[a.s]}</span></div></div>
+    <div class="pills"><span class="pill p-${a.k}">${K[a.k]}</span><span class="rv ${a.s}">${RV[a.s]}</span></div>${tagLinks(a)}</div>
     <div class="mstats"><div><b id="mD">${fmt(so(a.id).d)}</b><span>downloads</span></div><div><b id="mE">${fmt(so(a.id).e)}</b><span>endorsements</span></div>${endorseBtn(a)}</div></div>
   <div class="acts2">${nat?`<button type="button" class="pbtn go" id="mZip">Download (.zip)</button>${'showDirectoryPicker' in window?'<button type="button" class="pbtn" id="mDir">Install into addons folder</button>':''}`:''}<button type="button" class="pbtn" id="mAdd" aria-pressed="${has(a.id)}">${has(a.id)?'In your pack':'Add to pack'}</button><a class="pbtn" href="${esc(a.url.includes('/releases')?a.url:'https://github.com/'+gh)}">View on GitHub</a></div>
   <div class="bar" id="mBar" hidden><i id="mBarI"></i></div><p class="pm" id="mMsg">${nat?(rq.length?'The download includes what it needs: '+esc(rq.map(nm).join(', '))+'.':'One addon folder, straight from the author\'s GitHub. Unzip it into Documents\\RLC Hub Addon Manager\\addons.'):esc((EXTRA[a.id]||{}).how||'')}</p>
@@ -781,6 +859,7 @@ function showMod(id){
       <label class="pm" for="eC">Careers</label><select id="eC">${[['mp','Manager & player'],['m','Manager'],['p','Player']].map(([k,v])=>`<option value="${k}"${a.c===k?' selected':''}>${v}</option>`).join('')}</select>
       <label class="pm" for="eD">Description</label><textarea id="eD" rows="3">${esc(a.d)}</textarea>
       <label class="pm" for="eN">Note</label><textarea id="eN" rows="2">${esc(a.note||'')}</textarea>
+      <fieldset class="etags"><legend class="pm">Tags</legend>${Object.entries(TAGS).map(([k,v])=>`<label><input type="checkbox" value="${k}"${tagsOf(a).includes(k)?' checked':''}> ${esc(v)}</label>`).join('')}</fieldset>
       <div class="row" style="margin-top:8px"><button type="submit" class="pbtn go">Save</button>${a.edited?'<button type="button" class="pbtn" id="eR">Undo my edits</button>':''}</div>
       <p class="pm" id="eMsg">${a.edited?'This addon has admin edits.':'Changes show for everyone right away.'}</p></form>`:''}
   </aside></div></div>`;
@@ -790,13 +869,13 @@ function showMod(id){
   if($('mDir'))$('mDir').onclick=()=>build('dir',[a.id],mui);
   $('mAdd').onclick=()=>{toggle(a.id);$('mAdd').setAttribute('aria-pressed',has(a.id));$('mAdd').textContent=has(a.id)?'In your pack':'Add to pack'};
   if($('mEnd'))$('mEnd').onclick=()=>endorse(a.id);
-  if($('mEdit'))$('mEdit').onsubmit=e=>{e.preventDefault();saveEdit(a.id,{status:$('eS').value,careers:$('eC').value,description:$('eD').value,note:$('eN').value})};
+  if($('mEdit'))$('mEdit').onsubmit=e=>{e.preventDefault();saveEdit(a.id,{status:$('eS').value,careers:$('eC').value,description:$('eD').value,note:$('eN').value,tags:[...document.querySelectorAll('.etags input:checked')].map(i=>i.value)})};
   if($('eR'))$('eR').onclick=()=>saveEdit(a.id,{reset:true});
   loadReadme(a);loadReleases(a);
 }
 const devStats=d=>{const l=A.filter(a=>a.dev===d);return {l,dl:l.reduce((s,a)=>s+so(a.id).d,0),en:l.reduce((s,a)=>s+so(a.id).e,0)}};
 const avatar=d=>{const gh=AUTH[d];return `<span class="av" aria-hidden="true">${esc(d[0].toUpperCase())}${gh?`<img src="https://github.com/${esc(gh)}.png?size=192" alt="" onerror="this.remove()">`:''}</span>`};
-const card=a=>`<a class="acard" href="#mod-${esc(a.id)}"><b>${esc(a.n)}</b><span class="pm">${esc(a.dev)}, ${esc(a.v)}</span><span class="ds">${esc(a.d)}</span><span class="sl">${statLine(a)}</span></a>`;
+const card=a=>`<a class="acard" href="#mod-${esc(a.id)}"><b>${esc(a.n)}</b><span class="pm">${esc(a.dev)}, ${esc(a.v)}${tagsOf(a).length?', '+esc(tagsOf(a).map(t=>TAGS[t]||t).join(', ')):''}</span><span class="ds">${esc(a.d)}</span><span class="sl">${statLine(a)}</span></a>`;
 function showAuthor(s){
   const d=devs.find(x=>slug(x)===s);if(!d)return showMissing();
   const {l,dl,en}=devStats(d),gh=AUTH[d];
@@ -818,6 +897,7 @@ const FAQ=[
 <li>Downloads always pull the newest release, and each addon page loads its README and version notes live from GitHub.</li>
 <li>When a submitted repo gets verified, its addons join the list and the pack builder the same way.</li></ul>
 <p>The only thing written by hand is the short description of addons that were here from the start. If one is wrong, tell TechTron on the RLCH Discord.</p>`],
+['faq-search','How do I find an addon that does something specific?',`<p>Type what you want in the search box at the top, in your own words: "keep rl open", "camera", "skip the rest of a match". It matches what addons do, not just their names, understands a few shorthands (RL, cam, sim, xbox) and shows the closest matches if nothing has every word. You can also click a tag, like <a href="#tag-training">Training</a> or <a href="#tag-camera">Camera & spectating</a>, to see every addon with it.</p>`],
 ['faq-inside','What does "runs inside the Addon Manager" mean?',`<p>Those addons are folders with an <code>addon.json</code> that the Addon Manager loads into its own copy of the game. You turn them on per save, above the Start button of a new career. The orange ones run outside it: their own launcher (like the Modifier .exe, RL Career+ or Overhaul) or a separate app (like RL Career Casters). Launchers start the normal game, so they don't load your Addon Manager addons.</p>`],
 ['faq-install','How do I install a pack?',`<ol><li>Install <a href="https://github.com/Dizuyte/RLC-Hub-Addon-Manager/releases">RLC Hub Addon Manager</a> and start the game with its shortcut once.</li>
 <li>Pick addons in <a href="#build">Build a pack</a> (or open an addon's page) and click <b>Download</b>.</li>
@@ -848,6 +928,8 @@ function route(){
   if(hh.startsWith('mod-'))return showMod(hh.slice(4));
   if(hh.startsWith('author-'))return showAuthor(hh.slice(7));
   if(hh==='authors')return showAuthors();
+  if(hh.startsWith('tag-')&&TAGS[hh.slice(4)]){closeView();Object.assign(st,{t:hh.slice(4),q:''});draw();$('list').scrollIntoView();return}
+  if(hh==='search'){closeView();scrollTo(0,0);$('hq').focus();return}
   if(hh==='faq'||hh.startsWith('faq-'))return showFaq(hh);
   const was=document.body.classList.contains('paged');closeView();
   if(hh==='login-failed'){$('who').insertAdjacentHTML('afterbegin','<span class="toast">Discord login didn\'t finish. Try again.</span>');history.replaceState(null,'',location.pathname);return}
@@ -864,7 +946,7 @@ async function saveEdit(id,body){
   try{const r=await fetch('/api/override',{method:'POST',headers:{'content-type':'application/json',authorization:'Bearer '+sub.key},body:JSON.stringify({id,...body})}),j=await r.json();
     if(!r.ok)throw new Error(j.error||r.status);
     if(j.override)OV[id]=j.override;else delete OV[id];
-    applyOverrides();buildPairs();paintBug();rp();rb();draw();showMod(id);$('eMsg').textContent='Saved.';
+    applyOverrides();buildPairs();paintBug();rp();rb();draw();paintTagRow();showMod(id);$('eMsg').textContent='Saved.';
   }catch(e){$('eMsg').textContent='Not saved: '+e.message}
 }
 async function endorse(id){
@@ -902,7 +984,7 @@ function applyCatalog(cat){
     const v=(perSrc[x.source]===1&&verOf(s.ref))||d.version,g=(/beta\.?(\d+)/i.exec(d.game)||[])[1];
     let a=byId[x.id];
     if(!a){a={n:d.name,id:x.id,dev:s.dev||s.repo.split('/')[0],k:'native',s:s.status||'community',url:'https://github.com/'+s.repo+(s.type==='release-source'?'':'/releases'),d:d.description||'',note:'',auto:true};A.push(a)}
-    Object.assign(a,{v:v||a.v||'',g:g||a.g||'',c:car(d.careers),req:d.requires,con:d.conflicts,readme:d.readme||a.readme||null,synced:s.synced_at});
+    Object.assign(a,{v:v||a.v||'',g:g||a.g||'',c:car(d.careers),req:d.requires,con:d.conflicts,readme:d.readme||a.readme||null,synced:s.synced_at,ld:d.description&&d.description!==a.d?d.description:a.ld});a.tags=null;
     if(BASE[a.id])BASE[a.id].c=a.c;
   }
   // addons that left the author's latest release drop off the list (their pack-code slot is kept)
@@ -915,16 +997,16 @@ function applyCatalog(cat){
   CAT.synced=times[0]||null;
   if($('syncInfo'))$('syncInfo').textContent=CAT.synced?`Every source was re-read from GitHub at least once since ${new Date(CAT.synced).toLocaleString()}.`:'';
   applyOverrides();
-  buildPairs();paintBug();paintDevs();$('fd').value=st.d;rp();rb();draw();
+  buildPairs();paintBug();paintDevs();$('fd').value=st.d;rp();rb();draw();paintTagRow();
 }
 // admin edits (review status, careers, description, note) sit on top of the list and the synced data
 let OV={};
 const BASE={};
 function applyOverrides(){
   for(const a of A){
-    if(!BASE[a.id])BASE[a.id]={s:a.s,c:a.c,d:a.d,note:a.note};
+    if(!BASE[a.id])BASE[a.id]={s:a.s,c:a.c,d:a.d,note:a.note,tags:null};
     const o=OV[a.id]||{},b=BASE[a.id];
-    a.s=o.status||b.s;a.c=o.careers||b.c;a.d=o.description||b.d;a.note=o.note!=null?o.note:b.note;a.edited=!!OV[a.id];
+    a.s=o.status||b.s;a.c=o.careers||b.c;a.d=o.description||b.d;a.note=o.note!=null?o.note:b.note;a.tags=Array.isArray(o.tags)?o.tags.slice():null;a.edited=!!OV[a.id];
   }
 }
 async function loadLive(){
@@ -947,6 +1029,26 @@ $('syncGo').addEventListener('click',async()=>{
   }catch(e){m.textContent='Sync stopped: '+e.message}
   finally{b.disabled=false}
 });
+// top-of-page feature search: live results as you type; Enter shows them all in the list
+const HMAX=6;
+function heroSearch(){
+  const q=$('hq').value.trim(),box=$('hres');
+  if(!q){box.hidden=true;box.innerHTML='';return}
+  const r=searchAddons(q);
+  if(!r.terms.length){box.hidden=true;return}
+  box.hidden=false;
+  box.innerHTML=(r.list.length?(r.full?'':'<div class="hfoot"><span>No addon matches every word. Closest:</span></div>')+r.list.slice(0,HMAX).map(x=>`<a class="hr" href="#mod-${esc(x.a.id)}"><b>${mark(x.a.n,r.terms)}</b> <span class="pm">${esc(x.a.dev)}, ${inside(x.a)?'runs in Addon Manager':'outside the manager'}</span><span class="hd">${mark(x.a.d,r.terms)}</span>${tagsOf(x.a).length?`<span class="hd">${tagsOf(x.a).map(t=>mark(TAGS[t]||t,r.terms)).join(', ')}</span>`:''}</a>`).join(''):'<div class="hfoot"><span>Nothing found. Try other words, or browse by tag below.</span></div>')
+    +(r.list.length>HMAX?`<div class="hfoot"><span>${r.list.length} results</span><a href="#list" id="hAll">See all in the list</a></div>`:'');
+  if($('hAll'))$('hAll').onclick=e=>{e.preventDefault();showAllResults()};
+}
+function showAllResults(){Object.assign(st,{q:$('hq').value.trim(),t:'',s:''});draw();$('list').scrollIntoView()}
+let hT=0;
+$('hq').addEventListener('input',()=>{clearTimeout(hT);hT=setTimeout(heroSearch,120)});
+$('hsForm').addEventListener('submit',e=>{e.preventDefault();heroSearch();showAllResults()});
+$('hq').addEventListener('keydown',e=>{if(e.key==='ArrowDown'){const f=document.querySelector('#hres a.hr');if(f){e.preventDefault();f.focus()}}});
+$('hres').addEventListener('keydown',e=>{const l=[...document.querySelectorAll('#hres a.hr')],i=l.indexOf(document.activeElement);if(e.key==='ArrowDown'&&i<l.length-1){e.preventDefault();l[i+1].focus()}if(e.key==='ArrowUp'){e.preventDefault();(i>0?l[i-1]:$('hq')).focus()}});
+function paintTagRow(){const n={};A.forEach(a=>tagsOf(a).forEach(t=>n[t]=(n[t]||0)+1));$('tagRow').innerHTML='<span class="pm">Browse by tag:</span>'+Object.keys(TAGS).filter(t=>n[t]).sort((x,y)=>n[y]-n[x]).map(t=>`<a class="tag" href="#tag-${t}">${esc(TAGS[t])} <span aria-hidden="true">${n[t]}</span></a>`).join('')}
+paintTagRow();
 addEventListener('hashchange',route);
 loadSubs().then(()=>{route();return loadLive()}).then(()=>{if(location.hash.startsWith('#mod-'))route()});
 

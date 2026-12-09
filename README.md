@@ -35,6 +35,14 @@ The page then takes versions, game versions, careers, requirements and clashes f
 - Outside tools (own launcher or app) have no addon.json; only their latest release tag is synced, for the
   version shown.
 
+## Search and tags
+
+The search box at the top matches what addons do: name, description, tags and the synced addon.json
+description, with a few shorthands (`SYN` in `public/index.html`, e.g. rl → rocket league). Every word
+must match; if nothing has them all, the closest matches show. Tags come from `TAGOF` for listed addons and
+are guessed from the description (`TAGWORDS`) for addons that arrive through the sync; admins can change
+any addon's tags in its Edit box. Tag lists live at `#tag-<name>`.
+
 ## Admin edits
 
 Things GitHub can't tell us (review status, careers for outside tools, a better description, a note) are
